@@ -22,7 +22,7 @@ button{background:#9333ea;color:white;font-weight:bold}
 
 <div class="box">
 <b>1. Gemini Key එක දාපන්</b>
-<input id="key" placeholder="AIza... Key එක මෙතන">
+<input id="key" placeholder="Key එක මෙතන Paste කරපන්">
 <button onclick="saveKey()">Save Key</button>
 <p id="keyStatus" style="font-size:13px;color:#a3e635"></p>
 </div>
@@ -63,8 +63,8 @@ async function send(){
   let inp=document.getElementById('msg');
   let text=inp.value.trim(); if(!text) return;
   let currentKey = document.getElementById('key').value.trim() || apiKey;
-  if(!currentKey) return alert('මුලින් Gemini Key එක දාපන්!');
-  if(!currentKey.startsWith('AIza')) return alert('බං මේ Key එක වැරදියි! AIza... කියලා පටන් ගන්න Key එකක් දාපන්!');
+  if(!currentKey) return alert('මුලින් Key එක දාපන්!');
+  // AIza check එක අයින් කරා - දැන් AQ... Key එකත් වැඩ
   apiKey = currentKey;
   localStorage.setItem('gemini_key',apiKey);
   let chat=document.getElementById('chat');
