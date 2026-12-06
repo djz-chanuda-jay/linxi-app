@@ -73,7 +73,7 @@ async function send(){
       body:JSON.stringify({contents:[{parts:[{text:`You are LIN-XI, a friendly cute Sinhala-English assistant. User speaks Sinhala slang. Reply in same Sinhala slang mix, fun and caring. User: ${text}`}]}]})
     });
     let data=await res.json();
-    let reply=data.candidates?.[0]?.content?.parts?.[0]?.text || 'අඩෝ බං Key එක වැරදියි වගේ, ආයෙ බලපන්!';
+    let reply=data.candidates?.[0]?.content?.parts?.[0]?.text || 'ERROR: ' + JSON.stringify(data.error || data);
     load.innerText=reply;
   }catch(e){ load.innerText='Internet එකේ අවුලක් බං, ආයෙ Try කරපන්!'; }
   chat.scrollTop=chat.scrollHeight;
