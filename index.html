@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIN-XI 💜</title>
+<style>
+body{font-family:sans-serif;background:#0f0f1a;color:white;margin:0;padding:15px}
+h1{text-align:center;color:#c084fc}
+.box{background:#1e1e2e;padding:15px;border-radius:15px;margin-bottom:12px}
+input,button{width:100%;padding:12px;border-radius:10px;border:none;margin-top:8px;font-size:15px;box-sizing:border-box}
+input{background:#2a2a3d;color:white}
+button{background:#9333ea;color:white;font-weight:bold}
+#chat{height:280px;overflow-y:auto;background:#12121f;padding:10px;border-radius:10px}
+.msg{margin:8px 0;padding:10px;border-radius:10px;max-width:85%}
+.me{background:#9333ea;margin-left:auto}
+.ai{background:#2a2a3d}
+</style>
+</head>
+<body>
+<h1>LIN-XI 💜</h1>
+
+<div class="box">
+<b>1. Gemini Key එක දාපන්</b>
+<input id="key" placeholder="AIza... Key එක මෙතන">
+<button onclick="saveKey()">Save Key</button>
+<p id="keyStatus" style="font-size:13px;color:#a3e635"></p>
+</div>
+
+<div class="box">
+<b>2. උඹේ Birthday එක</b>
+<input type="date" id="bday">
+<button onclick="calcBio()">Biorhythm බලන්න</button>
+<p id="bio"></p>
+</div>
+
+<div class="box">
+<b>3. LIN-XI එක්ක කතා කරපන්</b>
+<div id="chat"><div class="msg ai">Hi බං! මම LIN-XI 💜 මට මොනවද කියන්නේ?</div></div>
+<input id="msg" placeholder="මෙතන Type කරපන්...">
+<button onclick="send()">Send 🚀</button>
+</div>
+
+<script>
+let apiKey = localStorage.getItem('gemini_key')||'';
+if(apiKey){document.getElementById('key').value=apiKey;document.getElementById('keyStatus').innerText='✅ Key එක Save වෙලා තියෙනවා';}
+function saveKey(){
+  apiKey=document.getElementById('key').value.trim();
+  localStorage.setItem('gemini_key',apiKey);
+  document.getElementById('keyStatus').innerText='✅ Save වුණා!';
+}
+function calcBio(){
+  let d=document.getElementById('bday').value;
+  if(!d) return alert('Birthday එක දාපන්!');
+  let birth=new Date(d); let now=new Date();
+  let days=Math.floor((now-birth)/(1000*60*60*24));
+  let phys=Math.sin(2*Math.PI*days/23)*100;
+  let emot=Math.sin(2*Math.PI*days/28)*100;
+  let intel=Math.sin(2*Math.PI*days/33)*100;
+  document.getElementById('bio').innerHTML=`අද දවසේ (දවස් ${days})<br>💪 Physical: ${phys.toFixed(0)}%<br>❤️ Emotional: ${emot.toFixed(0)}%<br>🧠 Intellectual: ${intel.toFixed(0)}%`;
+}
+async function send(){
+  let inp=document.getElementById('msg');
+  let text=inp.value.trim(); if(!text) return;
+  if(!apiKey) return alert('මුලින් Gemini Key එක දාපන්!');
+  let chat=document.getElementById('chat');
+  chat.innerHTML+=`<div class="msg me">${text}</div>`; inp.value='';
+  chat.scrollTop=chat.scrollHeight;
+  let load=document.createElement('div'); load.className='msg ai'; load.innerText='LIN-XI හිතනවා... 💭'; chat.appendChild(load);
+  try{
+    let res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:`You are LIN-XI, a friendly cute Sinhala-English assistant. User speaks Sinhala slang. Reply in same Sinhala slang mix, fun and caring. User: ${text}`}]}]})
+    });
+    let data=await res.json();
+    let reply=data.candidates?.[0]?.content?.parts?.[0]?.text || 'අඩෝ බං Key එක වැරදියි වගේ, ආයෙ බලපන්!';
+    load.innerText=reply;
+  }catch(e){ load.innerText='Internet එකේ අවුලක් බං, ආයෙ Try කරපන්!'; }
+  chat.scrollTop=chat.scrollHeight;
+}
+</script>
+</body>
+</html>
