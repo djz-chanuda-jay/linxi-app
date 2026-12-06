@@ -62,20 +62,30 @@ function calcBio(){
 async function send(){
   let inp=document.getElementById('msg');
   let text=inp.value.trim(); if(!text) return;
-  if(!apiKey) return alert('මුලින් Gemini Key එක දාපන්!');
+  // FIX 1: Input එකේ තියෙන Key එකම කෙලින්ම ගන්නවා, Save කරන්න ඕනේ නෑ
+  let currentKey = document.getElementById('key').value.trim() || apiKey;
+  if(!currentKey) return alert('මුලින් Gemini Key එක දාපන්!');
+  if(!currentKey.startsWith('AIza')) return alert('බං මේ Key එක වැරදියි! AIza... කියලා පටන් ගන්න Key එකක් දාපන්!');
+  apiKey = currentKey;
+  localStorage.setItem('gemini_key',apiKey);
   let chat=document.getElementById('chat');
   chat.innerHTML+=`<div class="msg me">${text}</div>`; inp.value='';
   chat.scrollTop=chat.scrollHeight;
   let load=document.createElement('div'); load.className='msg ai'; load.innerText='LIN-XI හිතනවා... 💭'; chat.appendChild(load);
   try{
-    let res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,{
+    // FIX 2: අලුත් Model එක
+    let res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({contents:[{parts:[{text:`You are LIN-XI, a friendly cute Sinhala-English assistant. User speaks Sinhala slang. Reply in same Sinhala slang mix, fun and caring. User: ${text}`}]}]})
     });
     let data=await res.json();
-    let reply=data.candidates?.[0]?.content?.parts?.[0]?.text || 'ERROR: ' + JSON.stringify(data.error || data);
-    load.innerText=reply;
-  }catch(e){ load.innerText='Internet එකේ අවුලක් බං, ආයෙ Try කරපන්!'; }
+    // FIX 3: ඇත්ත Error එක පෙන්නනවා
+    if(data.error){
+      load.innerText = 'ERROR ' + data.error.code + ': ' + data.error.message;
+    } else {
+      load.innerText = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Reply එකක් ආවේ නෑ බං!';
+    }
+  }catch(e){ load.innerText='Internet එකේ අවුලක් බං: ' + e.message; }
   chat.scrollTop=chat.scrollHeight;
 }
 </script>
