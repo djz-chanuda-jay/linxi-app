@@ -29,7 +29,6 @@ img.chat-img{max-width:100%;border-radius:14px}
 <div class="card"><h3>✨ මොනවද කරන්නේ?</h3><span class="pill" onclick="quickMenu('news')">📰 News</span><span class="pill" onclick="quickMenu('weather')">🌦️ Weather</span><span class="pill" onclick="quickMenu('photo')">🎨 Photo</span><span class="pill" onclick="quickMenu('translate')">🌐 Translate</span><span class="pill" onclick="thinkAlone()">💭 තනියම හිතන්න</span><div id="toolArea"></div></div>
 <div class="card"><h3>💬 LIN-XI එක්ක කතා කරමු</h3><div id="chat"><div class="msg ai">Hi බබා 🥰 මම LIN-XI. Gentle විදිහට කතා කරමු 💜</div></div><input id="msg" placeholder="ආදරෙන් Type කරන්න..."><button onclick="send()">Send 💜</button></div>
 <script>
-const GEMINI_KEY = "AQ.Ab8RN6IlKXqS94tV0yjo9SxqnhYhN3DUOTelnPpoR1URRV2L_A";
 let myName=localStorage.getItem('linxi_name')||'', myBday=localStorage.getItem('linxi_bday')||'';
 if(myName) document.getElementById('myName').value=myName;
 if(myBday) document.getElementById('bday').value=myBday;
@@ -67,13 +66,17 @@ async function doWeather(){ const c=document.getElementById('toolInput').value||
 async function doNews(){ const q=document.getElementById('toolInput').value||''; addMsg(await getNews(q),'ai'); }
 async function doPhoto(){ const p=document.getElementById('toolInput').value||'cute cat'; const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${Math.floor(Math.random()*100000)}&nologo=true`; let ch=document.getElementById('chat'); ch.innerHTML+=`<div class="msg ai"><img class="chat-img" src="${url}"><br>${p} 💜</div>`; }
 async function doTranslate(){ const t=document.getElementById('toolInput').value; const tr=await translateText(t); addMsg(tr?`🌐 ${t} = ${tr}`:"Translate නෑ 🥺",'ai'); }
-async function callGemini(prompt){
-  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':GEMINI_KEY},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
-  const data=await res.json();
-  if(data.error) return `බබා, Key එකේ අවුලක් 🥺\nError: ${data.error.message}\nAI Studio එකේ "Copy key" එකෙන් Full Key එක ආයෙ ගන්නකෝ!`;
-  return data.candidates?.[0]?.content?.parts?.[0]?.text||'Reply නෑ බබා 🥺';
+
+// ===== KEY එකක් නැතුව වැඩ කරන FREE AI - 401 එන්නේ නෑ! =====
+async function callAI(prompt){
+  try{
+    const res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt), {headers:{"Accept":"text/plain"}});
+    const txt = await res.text();
+    if(txt && txt.length > 5) return txt;
+    return "බබා, පොඩි Net අවුලක් 🥺 ආයෙ කියන්නකෝ?";
+  }catch(e){ return "Net අවුලක් බබා 🥺 ආයෙ Try කරන්නකෝ?"; }
 }
-async function thinkAlone(){ addMsg('💭 හිතනවා...','ai'); const b=getBio(); addMsg(await callGemini(`ඔයා LIN-XI Gentle කෙල්ලෙක්. ${b.final} ${myName||'අලුත් කෙනෙක්'} එක්ක තනියම හිතෙන Gentle දෙයක් පේළි 1-2කින් කියන්න.`),'ai'); }
+async function thinkAlone(){ addMsg('💭 හිතනවා...','ai'); const b=getBio(); addMsg(await callAI(`You are LIN-XI, a gentle, soft, caring girl. ${b.final} User is ${myName||'new friend'}. Say a gentle thought in 1-2 lines in Sinhala/English mix as user speaks. Don't say you are AI.`),'ai'); }
 function addMsg(t,w){ let ch=document.getElementById('chat'); ch.innerHTML+=`<div class="msg ${w}">${t.replace(/\n/g,'<br>')}</div>`; ch.scrollTop=ch.scrollHeight; }
 async function send(){
   let inp=document.getElementById('msg'); let text=inp.value.trim(); if(!text) return; addMsg(text,'me'); inp.value='';
@@ -85,7 +88,7 @@ async function send(){
   if(/කොහෙද ඉන්නේ/.test(low)){ addMsg("මට Location එකක් නෑ බබා, මම ඔයා ලඟම ඉන්නවා ❤️",'ai'); return; }
   if(/කවුද හැදුව/.test(low)){ addMsg("මාව හැදුවේ CHANUDA JAY 💜",'ai'); return; }
   addMsg('LIN-XI හිතනවා... 💭','ai'); const b=getBio();
-  const reply=await callGemini(`ඔයා LIN-XI Gentle කෙල්ලෙක්. ${b.final} User: ${myName||'අලුත් කෙනෙක්'}. User භාෂාවෙන්ම Gentle විදිහට උත්තර දෙන්න. "උඹ, බං" කියන්න එපා. "බබා" කියලා කතා කරන්න. User: ${text}`);
+  const reply=await callAI(`You are LIN-XI, gentle, soft, caring girl. ${b.final} User: ${myName||'new friend'}. Reply in same language as user, gently, call user "baba". Never say "uba, bang, machan". Never say you are AI. User: ${text}`);
   let ch=document.getElementById('chat'); let last=ch.querySelectorAll('.msg.ai'); last[last.length-1].innerHTML=reply.replace(/\n/g,'<br>');
 }
 document.getElementById('msg').addEventListener('keypress',e=>{if(e.key==='Enter') send();});
