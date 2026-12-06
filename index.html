@@ -11,8 +11,8 @@ h1{text-align:center;color:#c084fc}
 input,button{width:100%;padding:12px;border-radius:10px;border:none;margin-top:8px;font-size:15px;box-sizing:border-box}
 input{background:#2a2a3d;color:white}
 button{background:#9333ea;color:white;font-weight:bold}
-#chat{height:280px;overflow-y:auto;background:#12121f;padding:10px;border-radius:10px}
-.msg{margin:8px 0;padding:10px;border-radius:10px;max-width:85%}
+#chat{height:300px;overflow-y:auto;background:#12121f;padding:10px;border-radius:10px}
+.msg{margin:8px 0;padding:10px;border-radius:10px;max-width:85%;word-wrap:break-word}
 .me{background:#9333ea;margin-left:auto}
 .ai{background:#2a2a3d}
 </style>
@@ -62,7 +62,6 @@ function calcBio(){
 async function send(){
   let inp=document.getElementById('msg');
   let text=inp.value.trim(); if(!text) return;
-  // FIX 1: Input එකේ තියෙන Key එකම කෙලින්ම ගන්නවා, Save කරන්න ඕනේ නෑ
   let currentKey = document.getElementById('key').value.trim() || apiKey;
   if(!currentKey) return alert('මුලින් Gemini Key එක දාපන්!');
   if(!currentKey.startsWith('AIza')) return alert('බං මේ Key එක වැරදියි! AIza... කියලා පටන් ගන්න Key එකක් දාපන්!');
@@ -73,13 +72,11 @@ async function send(){
   chat.scrollTop=chat.scrollHeight;
   let load=document.createElement('div'); load.className='msg ai'; load.innerText='LIN-XI හිතනවා... 💭'; chat.appendChild(load);
   try{
-    // FIX 2: අලුත් Model එක
-    let res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,{
+    let res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.0-flash:generateContent?key=${apiKey}`,{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({contents:[{parts:[{text:`You are LIN-XI, a friendly cute Sinhala-English assistant. User speaks Sinhala slang. Reply in same Sinhala slang mix, fun and caring. User: ${text}`}]}]})
     });
     let data=await res.json();
-    // FIX 3: ඇත්ත Error එක පෙන්නනවා
     if(data.error){
       load.innerText = 'ERROR ' + data.error.code + ': ' + data.error.message;
     } else {
