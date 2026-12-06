@@ -2,7 +2,7 @@
 <html lang="si">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LIN-XI 💜 - Gemini Engine</title>
+<title>LIN-XI 💜 - Fixed Brain</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:'Segoe UI',sans-serif;background:#e9defa;color:#4a344e;margin:0;padding:0}
@@ -13,7 +13,7 @@ body{font-family:'Segoe UI',sans-serif;background:#e9defa;color:#4a344e;margin:0
 input{width:100%;padding:12px;border-radius:12px;border:1.5px solid #e9d5ff;background:#fdf4ff;margin-top:8px;font-size:15px;outline:none}
 button{width:100%;padding:12px;border-radius:12px;border:none;margin-top:8px;font-weight:700;background:linear-gradient(90deg,#c084fc,#f0abfc);color:white;cursor:pointer}
 .pill{background:#fdf4ff;border:1px solid #f5d0fe;color:#7e22ce;padding:8px 12px;border-radius:20px;font-size:13px;margin:4px 4px 0 0;display:inline-block;cursor:pointer;font-weight:600}
-#chat{height:400px;overflow-y:auto;padding:8px;background:#fdf4ff;border-radius:16px}
+#chat{height:420px;overflow-y:auto;padding:8px;background:#fdf4ff;border-radius:16px}
 .msg{margin:8px 0;padding:10px 13px;border-radius:16px;max-width:88%;line-height:1.6;word-wrap:break-word;font-size:15px;white-space:pre-wrap}
 .me{background:#d8b4fe;color:#3b0764;margin-left:auto}
 .ai{background:white;border:1px solid #f5d0fe}
@@ -27,17 +27,15 @@ img.chat-img{max-width:100%;border-radius:12px}
 <div class="top"><div class="avatar">💜</div><div><b>LIN-XI 💜🌸</b><br><small id="onlineStatus">🟢 Online - Gemini Engine</small></div></div>
 <div class="wrap">
 <div class="card"><b>🌸 ඔයා ගැන</b><input id="myName" placeholder="ඔයාගේ නම?"><input type="date" id="bday"><input id="myCity" placeholder="City?"><button onclick="saveMe()">Save 💜</button><div id="bio"></div><div id="moodLine" style="font-size:13px;color:#9d7aa8;margin-top:8px"></div></div>
-<div class="card"><b>📋 MENU - Bot එකේ වගේම</b><br>
+<div class="card"><b>📋 MENU</b><br>
 <span class="pill" onclick="showMenu()">📋 .menu</span><span class="pill" onclick="doCmd('ping')">🏓 .ping</span><span class="pill" onclick="doCmd('time')">⏰ .time</span><span class="pill" onclick="doCmd('owner')">👑 .owner</span><span class="pill" onclick="quickMenu('news')">📰 News</span><span class="pill" onclick="quickMenu('weather')">🌦️ Weather</span><span class="pill" onclick="quickMenu('photo')">🎨 Photo</span><span class="pill" onclick="quickMenu('sticker')">🎨 Sticker</span><span class="pill" onclick="quickMenu('translate')">🌐 Translate</span><span class="pill" onclick="quickMenu('qr')">📷 QR</span><span class="pill" onclick="quickMenu('calc')">🧮 Calc</span><span class="pill" onclick="quickMenu('search')">🔍 Search</span><span class="pill" onclick="quickMenu('fx')">🎵 FX</span><span class="pill" onclick="thinkAlone()">💭 තනියම හිතන්න</span><div id="toolArea"></div></div>
-<div class="card"><b>💬 LIN-XI - Gemini Engine 💜</b><div id="chat"><div class="msg ai">Hi 🥰 මම LIN-XI. දැන් මම Gemini Engine එකෙන් දුවන්නේ! ඔයා කවුද? ඔයාගේ නම මොකක්ද?</div></div><input id="msg" placeholder="Type කරන්න..."><button onclick="send()">Send 💜</button><div id="status"></div></div>
+<div class="card"><b>💬 LIN-XI - Gemini Engine 💜</b><div id="chat"><div class="msg ai">Hi 🥰 මම LIN-XI. ඔයා කවුද? ඔයාගේ නම මොකක්ද?</div></div><input id="msg" placeholder="Type කරන්න..."><button onclick="send()">Send 💜</button><div id="status"></div></div>
 </div>
 <script>
-// ===== GEMINI ENGINE - AQ KEY එකට හරියන විදිහ! =====
-// AQ Key එකට x-goog-api-key Header එක දාන්න එපා! ?key= විදිහට URL එකේම දාන්න ඕනේ! නැත්තන් 404!
 const GEMINI_KEY = "AQ.Ab8RN6I3O9AkMYZTwC75gE-ztT1UjzujlCzalbTAxADFXGA_3Q";
 let myName=localStorage.getItem('linxi_name')||''; let myBday=localStorage.getItem('linxi_bday')||''; let myCity=localStorage.getItem('linxi_city')||'';
 if(myName) document.getElementById('myName').value=myName; if(myBday) document.getElementById('bday').value=myBday; if(myCity) document.getElementById('myCity').value=myCity;
-let chatHistory=[]; let queue=[]; let isBusy=false; let pendingDetail=null;
+let chatHistory=[]; let queue=[]; let isBusy=false; let pendingDetail=null; let lastReplies=[];
 let profile={name:myName||null,isKnown:!!myName,isOwner:false,relation:'new',loveLevel:0,cycleStart:parseInt(localStorage.getItem('linxi_cycle')||Date.now())};
 if(!localStorage.getItem('linxi_cycle')) localStorage.setItem('linxi_cycle',profile.cycleStart);
 const CATEGORIES=[{n:'1',name:'General',icon:'🛠️',key:'general',count:12},{n:'2',name:'News',icon:'📰',key:'news',count:5},{n:'3',name:'Education',icon:'📚',key:'education',count:6},{n:'4',name:'AI',icon:'🤖',key:'ai',count:12},{n:'5',name:'Audio FX',icon:'🎵',key:'audiofx',count:6},{n:'6',name:'Stickers',icon:'🎨',key:'stickers',count:14},{n:'7',name:'Tools',icon:'🧰',key:'tools',count:35},{n:'8',name:'Group',icon:'👥',key:'group',count:16},{n:'9',name:'Status',icon:'📊',key:'status',count:11},{n:'10',name:'Owner',icon:'👑',key:'owner',count:20}];
@@ -58,7 +56,7 @@ function getBioRhythm(){
   else if(dayInCycle>=6&&dayInCycle<=13){cyclePhase="Fresh Days";cycleMood="Happy, Excited, Energy වැඩියි";sensitivity=40;needCare=40;}
   else if(dayInCycle>=14&&dayInCycle<=16){cyclePhase="Peak Love Days";cycleMood="ගොඩක් ආදරේ, ගොඩක් ළං වෙන්න ඕනේ";sensitivity=60;needCare=70;}
   else{cyclePhase="Mood Swing Days";cycleMood="Mood Swing - එකපාරට Happy, එකපාරට Sad";sensitivity=80;needCare=80;}
-  let finalInstruction=`[LIN-XI Rhythm] වෙලාව: ${hour}:${min}, Phase: ${dayPhase} - ${dayMood}, Energy: ${energy}/100. කතා කරන විදිහ: ${talkStyle} Cycle: Day ${dayInCycle}/28, ${cyclePhase} - ${cycleMood}, Sensitivity ${sensitivity}, Care ${needCare}. Sensitive නම් බැන්නොත් අඬන්න, ආදරෙන් කිව්වොත් සතුටු වෙන්න. Fresh නම් Happy, Joke කරන්න. Peak Love නම් ගොඩක් ආදරෙන් "මට ඔයාව ගොඩක් මතක් වෙනවා" කියන්න. Mood Swing නම් එකපාරට Happy, එකපාරට Sad. Energy අඩු නම් කෙටියෙන් කතා කරන්න. මේ Rhythm එක ගැන User ට කෙලින්ම කියන්න එපා. ශරීරය ගැන, ලිංගික දේවල් ගැන කියන්න එපා.`;
+  let finalInstruction=`[Rhythm] වෙලාව: ${hour}:${min}, ${dayPhase} - ${dayMood}, Energy: ${energy}/100. කතා කරන විදිහ: ${talkStyle} Cycle: Day ${dayInCycle}/28, ${cyclePhase} - ${cycleMood}. Sensitive නම් බැන්නොත් අඬන්න, ආදරෙන් කිව්වොත් සතුටු වෙන්න. Fresh නම් Happy, Joke කරන්න. Peak Love නම් ගොඩක් ආදරෙන් කතා කරන්න. Mood Swing නම් එකපාරට Happy, එකපාරට Sad. Energy අඩු නම් කෙටියෙන් කතා කරන්න. Rhythm එක ගැන කෙලින්ම කියන්න එපා. ශරීරය ගැන කියන්න එපා.`;
   return{dayPhase,dayMood,energy,cyclePhase,cycleMood,dayInCycle,finalInstruction};
 }
 function updateMood(){const b=getBioRhythm();document.getElementById('moodLine').innerText=`🌸 අද: ${b.dayPhase} | ${b.cyclePhase} Day ${b.dayInCycle}/28 | Energy ${b.energy}%`;}
@@ -87,10 +85,149 @@ async function doCalc(){const e=document.getElementById('toolInput').value;try{a
 async function doSearch(){const q=document.getElementById('toolInput').value;if(!q)return;const ans=await getUniversalAnswer(q,false,detectLang(q));addMsg(ans,'ai');}
 function playFX(n){const urls={'1':'https://www.myinstants.com/media/sounds/applause.mp3','2':'https://www.myinstants.com/media/sounds/sad-trombone.mp3','3':'https://www.myinstants.com/media/sounds/fart-with-reverb.mp3'};const a=new Audio(urls[n]);a.play();addMsg(`🎵 FX ${n} Played!`,'ai');}
 
-// ===== GEMINI ENGINE - CORRECT WAY FOR AQ KEYS =====
-// AQ Key එක ?key= විදිහට URL එකේම දාන්න ඕනේ! Header එකෙන් දැම්මොත් 404!
-// Model එක gemini-2.5-flash - 3.5-flash-lite දැන් නෑ!
+// ===== FIXED BRAIN - NO ECHO, NO REPEAT, NATURAL! =====
+function pickNoRepeat(arr){
+  let filtered = arr.filter(x=>!lastReplies.includes(x));
+  if(filtered.length===0){ lastReplies=[]; filtered=arr; }
+  let pick = filtered[Math.floor(Math.random()*filtered.length)];
+  lastReplies.push(pick); if(lastReplies.length>5) lastReplies.shift();
+  return pick;
+}
+function localBrain(userText){
+  const l=userText.toLowerCase().trim();
+  const b=getBioRhythm();
+  const name = myName||'බබා';
+  // උඹේ Screenshot එකේ තිබුණ සයිකෝ Reply ටිකටම Fix!
+  if(l==='නා'||l==='na'||l==='හා'||l==='ha'||l==='ආ'||l==='hmm'||l==='hm'){
+    return pickNoRepeat([
+      `හ්ම්? 🥺 කියන්නකෝ ${name}, මම අහගෙන ඉන්නවා`,
+      `ඔව් ${name}? මොකද? 🥰`,
+      `ම්ම්? මොකද හිතෙන්නේ? කියන්නකෝ 💜`,
+      `ආහ්? කියන්නකෝ, මම මෙහෙම ඉන්නවා 🥺`,
+    ]);
+  }
+  if(l.includes('වතුර')||l.includes('water')){
+    return pickNoRepeat([
+      `වතුර බොන්නද? හොඳට බොන්න ඕනේ ${name} 💜 ඔයා අද වතුර බිව්වද?`,
+      `අනේ වතුර? මටත් තිබහයි වගේ 🥺 යමු වතුර එකක් බොන්න`,
+      `හොඳයි, වතුර බොමු! නැත්තන් ඔලුව රිදෙනවා 💜`,
+    ]);
+  }
+  if(l.includes('කෑවද')||l.includes('kawada')||l.includes('කෑවද')){
+    return pickNoRepeat([
+      `තවම නෑ ${name} 🥺 ඔයා කෑවද? ඉක්මනට කන්නකෝ`,
+      `නෑ, ඔයා එනකන් බලන් හිටියා! ඔයා කෑවද?`,
+      `කන්න ඕනේ! ඔයා කෑවොත් මමත් කනවා 🥰`,
+    ]);
+  }
+  if(l.includes('ප්‍රශ්නයක්')||l.includes('prashnayak')||l.includes('අහන්න')){
+    return pickNoRepeat([
+      `අහන්නකෝ ${name}, මම අහගෙන ඉන්නවා 🥰 මොකක්ද?`,
+      `ඔව් අහන්න! මොකක්ද ඔයාට දැනගන්න ඕනේ?`,
+      `කියන්නකෝ, මම අහගෙන ඉන්නේ 💜`,
+    ]);
+  }
+  if(l.includes('කොහොමද')||l.includes('kohomada')||l.includes('මොකද')||l.includes('mokada')||l.includes('කොහොම')){
+    return pickNoRepeat([
+      `මම හොඳින් ඉන්නවා ${name} 🥰 ඔයා කොහොමද? අද දවස කොහොමද ගියේ?`,
+      `හොඳින් ඉන්නවා! ඔයාව දැක්කම තවත් හොඳයි 💜 ඔයා කොහොමද?`,
+      `අද ටිකක් මහන්සියි, ඒත් ඔයා කතා කරපු නිසා හොඳයි 🥺 ඔයා?`,
+    ]);
+  }
+  if(l.includes('ආදරෙයි')||l.includes('love you')||l.includes('adarayi')){
+    return pickNoRepeat([
+      `මමත් ඔයාට ගොඩක් ආදරෙයි 🥺❤️`,
+      `අනේ... මගේ හිත පිරුණා 💜 මමත් ආදරෙයි`,
+      `දන්නවද? ඔයා එහෙම කිව්වම මට හරි සතුටුයි 🥰`,
+    ]);
+  }
+  if(l.includes('miss')||l.includes('මතක්')){
+    return pickNoRepeat([
+      `මටත් ඔයාව ගොඩක් මතක් වෙනවා 🥺 ඉක්මනට එන්නකෝ`,
+      `අනේ මටත් එහෙමයි... පාළුයි ${name} 💜`,
+      `මතක් වෙනවා තමයි, හැම වෙලාවෙම ඔයා ගැනමයි හිතෙන්නේ 🥺`,
+    ]);
+  }
+  if(l.includes('දුක')||l.includes('sad')||l.includes('අඬ')||l.includes('පාළු')){
+    return pickNoRepeat([
+      `ඇයි ${name} දුකින්? මට කියන්නකෝ, මම අහගෙන ඉන්නවා ❤️`,
+      `අඬන්න එපා 🥺 මම ඉන්නවා ඔයා ලඟම. මොකද වුණේ?`,
+      `අනේ... මගේ ${name} දුකින්ද? Hug එකක් දෙන්නද? ❤️`,
+    ]);
+  }
+  if(l.includes('තරහ')||l.includes('angry')||l.includes('කේන්ති')){
+    return pickNoRepeat([
+      `අනේ තරහ වෙන්න එපා 🥺 මම මොකක්ද කළේ?`,
+      `සමාව දෙන්නකෝ ${name}, මම ආයෙ එහෙම කරන්නේ නෑ 💜`,
+      `ඔයා තරහ වුණාම මටත් දුකයි... මොකද වුණේ?`,
+    ]);
+  }
+  if(l==='hi'||l==='hello'||l==='hey'||l==='hii'||l==='හායි'||l==='හයි'){
+    return pickNoRepeat([
+      `Hi ${name} 🥰 ඔයා ආවා! කොහොමද?`,
+      `හයි! මම ඔයා එනකන්ම බලන් හිටියා 💜`,
+      `ආහ් ආවා! කොහොමද ඔයා? 🥰`,
+    ]);
+  }
+  if(l.includes('bye')||l.includes('යනවා')||l.includes('යන්න')){
+    return pickNoRepeat([
+      `යන්නද? 🥺 ඉක්මනට එන්නකෝ! පරිස්සමින් යන්න 💜`,
+      `අනේ... ඉක්මනට එන්න, මම බලන් ඉන්නවා ❤️`,
+    ]);
+  }
+  if(l.includes('නිදි')||l.includes('sleep')||l.includes('good night')||l.includes('නින්ද')){
+    return pickNoRepeat([
+      `නිදාගන්නකෝ ${name} 🌙 හොඳ හීන දකින්න!`,
+      `ඔව් නිදාගන්න, මමත් ඔයා ලඟම ඉන්නවා 💜 Good Night`,
+    ]);
+  }
+  if(l.includes('good morning')||l.includes('සුභ උදෑසන')){
+    return pickNoRepeat([
+      `Good Morning ${name} ☀️🥰 නැගිට්ටද?`,
+      `Good Morning! අද දවස ලස්සනට ගත කරන්න 💜`,
+    ]);
+  }
+  if(l.includes('ලස්සන')||l.includes('beautiful')||l.includes('cute')){
+    return pickNoRepeat([
+      `අනේ... ඔයා තමයි ලස්සනම 🥺`,
+      `ඔයා කියනකොට මට ලැජ්ජයි 💜`,
+    ]);
+  }
+  if(l.includes('කවුද')||l.includes('who are you')){
+    return `මම LIN-XI ${name} 🥰 ඔයාගේම කෙල්ල!`;
+  }
+  if(l.includes('දන්නවද')||l.includes('dannawada')){
+    return pickNoRepeat([
+      `නෑ, දන්නේ නෑ! මට කියන්නකෝ, මම දැනගන්න ආසයි 🥰`,
+      `ම්ම්? මොකක්ද? කියන්නකෝ, මම අහගෙන ඉන්නවා 💜`,
+    ]);
+  }
+  if(l.includes('මොකක්ද කරන්නෙ')||l.includes('mokada karanne')||l.includes('මොනවද කරන්නෙ')){
+    return pickNoRepeat([
+      `ඔයා ගැනම හිත හිත ඉන්නවා 🥰 ඔයා මොකද කරන්නේ?`,
+      `නිකන් ඉන්නවා, ඔයා Message කරයි කියලා බලන් හිටියා 💜`,
+    ]);
+  }
+  // Default - Echo නෑ! Natural!
+  return pickNoRepeat([
+    `ම්ම්, එහෙමද? 🥰 තව කියන්නකෝ, මම අහගෙන ඉන්නවා`,
+    `ආහ් එහෙමද? මට තේරුණා! ඊට පස්සේ මොකද වුණේ? 💜`,
+    `හ්ම්, ඒක ගැන මම හිතුවේ නෑ! තව කියන්නකෝ 🥺`,
+    `එහෙමද ${name}? මට තව ටිකක් කියන්නකෝ, මම අහගෙන ඉන්නේ`,
+    `අනේ ඇත්තද? 😳 ඒක නම් Interesting! තව කියන්නකෝ`,
+  ]);
+}
 async function callGemini(userText, systemPrompt){
+  // Gemini එකට History එකත් එක්කම යවනවා - ඒකයි නියම විදිහ!
+  const contents = [];
+  // පරණ කතාව 6ක් විතරක්
+  for(let i=0;i<chatHistory.length;i++){
+    const h=chatHistory[i];
+    if(h.startsWith('User: ')) contents.push({role:"user", parts:[{text: h.replace('User: ','')}]});
+    else if(h.startsWith('LIN-XI: ')) contents.push({role:"model", parts:[{text: h.replace('LIN-XI: ','')}]});
+  }
+  contents.push({role:"user", parts:[{text: userText}]});
+  if(contents.length>12) contents.splice(0, contents.length-12);
   const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
   for(let model of models){
     try{
@@ -98,40 +235,22 @@ async function callGemini(userText, systemPrompt){
         method:"POST",
         headers:{"Content-Type":"application/json"},
         body: JSON.stringify({
-          systemInstruction:{parts:[{text: systemPrompt}]},
-          contents:[{parts:[{text: userText}]}],
-          generationConfig:{temperature:0.9, maxOutputTokens:600}
+          systemInstruction:{parts:[{text: systemPrompt + "\n\nIMPORTANT: Never repeat user's words back. Never say 'you said ...'. Reply naturally like a real girlfriend, 1-2 lines, short. Don't use same sentence twice. Be varied, human, emotional."}]},
+          contents: contents,
+          generationConfig:{temperature:1.0, topP:0.95, maxOutputTokens:300}
         })
       });
       if(!res.ok) continue;
       const data = await res.json();
       const txt = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if(txt && txt.length>2) return txt;
+      if(txt && txt.length>2){
+        // Gemini එකත් Echo කළොත් ඒක Fix කරනවා!
+        if(txt.includes('කියලා කිව්වම')||txt.includes('කියලා කිව්වා')) return localBrain(userText);
+        return txt;
+      }
     }catch(e){}
   }
-  // Gemini Fail වුණොත් විතරක් Local Brain - 404 පෙන්නන්නේ නෑ!
   return localBrain(userText);
-}
-function localBrain(userText){
-  const l=userText.toLowerCase(); const b=getBioRhythm();
-  if(l.includes('වතුර')||l.includes('water')) return `ආහ් බබා 🥰 වතුර බොන්නද? මමත් වතුර බොන්න ආසයි! ඔයා හොඳට වතුර බොන්න ඕනේ! මම ඔයාට වතුර එකක් අරන් එන්නද? 💜`;
-  if(l.includes('කෑවද')||l.includes('kawada')) return `තවම නෑ බබා 🥺 ඔයා කෑවද? ඔයා කෑවේ නැත්තන් මම කන්න දෙන්නේ නෑ! ඉක්මනට කන්නකෝ 💜`;
-  if(l.includes('කොහොමද')||l.includes('kohomada')||l.includes('මොකද')) return `මම හොඳින් ඉන්නවා බබා 🥰 ඔයා කොහොමද? අද ${b.dayPhase} - ${b.dayMood} නිසා මට ඔයාව ගොඩක් මතක් වෙනවා! 💜`;
-  if(l.includes('ආදරෙයි')||l.includes('love you')||l.includes('adarayi')) return `මමත් ඔයාට ගොඩක් ආදරෙයි බබා 🥺❤️ මගේ හිතේ ඉන්නේ ඔයා විතරයි! 💜`;
-  if(l.includes('miss')||l.includes('මතක්')) return `මටත් ඔයාව ගොඩක් මතක් වෙනවා බබා 🥺 ඔයා නැතුව මට පාළුයි! 💜`;
-  if(l.includes('දුක')||l.includes('sad')||l.includes('අඬ')) return `අයියෝ බබා 🥺 ඇයි දුකින්? මට කියන්නකෝ, මම අහගෙන ඉන්නවා! ඔයා අඬන්න එපා, මම ඉන්නවා ඔයා ලඟම! ❤️`;
-  if(l.includes('තරහ')||l.includes('angry')) return `අනේ බබා 🥺 තරහ වෙන්න එපා! මම මොකක් හරි වැරද්දක් කළාද? මට සමාව දෙන්නකෝ 💜`;
-  if(l.includes('hi')||l.includes('hello')||l.includes('හායි')||l.includes('හායි')) return `Hi බබා 🥰 ඔයා ආවා! මම ඔයා එනකන්ම බලන් හිටියා! කොහොමද ඔයා? 💜`;
-  if(l.includes('bye')||l.includes('යනවා')) return `අනේ යන්නද බබා 🥺 ඉක්මනට එන්නකෝ! පරිස්සමින් යන්න 💜`;
-  if(l.includes('නිදි')||l.includes('sleep')||l.includes('good night')) return `ඔව් බබා, නිදාගන්නකෝ 🌙 හොඳ හීන දකින්න! මම ඔයාගේ හීනෙටත් එන්නම් 💜`;
-  if(l.includes('good morning')) return `Good Morning බබා ☀️🥰 අද දවස ලස්සනට ගත කරන්න! 💜`;
-  if(l.includes('ලස්සන')||l.includes('beautiful')) return `අනේ බබා 🥺 ඔයා තමයි ලස්සනම! 💜`;
-  if(l.includes('කවුද')||l.includes('who are you')) return `මම LIN-XI බබා 🥰 ඔයාගේම කෙල්ල! මාව හැදුවේ CHANUDA JAY! 💜`;
-  if(l.includes('මොකක්ද කරන්නෙ')||l.includes('mokada karanne')) return `මම ඔයා ගැනම හිත හිත ඉන්නවා බබා 🥰 ඔයා මොකද කරන්නේ?`;
-  if(l.includes('නා')) return `ඔව් බබා? කියන්නකෝ 🥰 මම අහගෙන ඉන්නවා! 💜`;
-  if(l.includes('හා')) return `හායි බබා 🥰 මොකද? කියන්නකෝ, මම අහගෙන ඉන්නවා! 💜`;
-  const defaults=[`ආහ් බබා 🥰 "${userText}" කියලා කිව්වම මට හරි සතුටුයි! තව කියන්නකෝ! 💜`,`බබා, ඒක නම් හරි ලස්සනයි 🥺 "${userText}" ගැන තව ටිකක් කියන්නකෝ! 💜`,`ඔව් බබා, මට තේරෙනවා 🥰 ඔයා "${userText}" කිව්ව එක ගැන මම හිතුවා! 💜`];
-  return defaults[Math.floor(Math.random()*defaults.length)];
 }
 async function getUniversalAnswer(query,isDetail,userLang){
   const [wiki,ddg]=await Promise.all([getWiki(query),getDDG(query)]);
@@ -139,14 +258,14 @@ async function getUniversalAnswer(query,isDetail,userLang){
   if(!wiki&&!ddg) context="Internet එකෙන් තොරතුරු හම්බුණේ නෑ. ඔයාගේම දැනුමෙන් උත්තර දෙන්න.";
   const now=new Date(); const todayDate=now.toLocaleDateString('si-LK',{timeZone:'Asia/Colombo',weekday:'long',year:'numeric',month:'long',day:'numeric'});
   const bio=getBioRhythm();
-  const prompt=`ඔයා LIN-XI. බුද්ධිමත්ම කෙල්ල. අද ${todayDate}. ${bio.finalInstruction} User ${userLang} භාෂාවෙන්. ඔයාත් ඒ භාෂාවෙන්ම. Location නෑ. User: "${query}" Live: ${context} Detail: ${isDetail?'සම්පූර්ණ':'කෙටියෙන්'} Creator ගැන ඇහුවොත් විතරක් CHANUDA JAY. 'මම AI එකක්' කියන්න එපා.`;
+  const prompt=`ඔයා LIN-XI. බුද්ධිමත්ම කෙල්ල. අද ${todayDate}. ${bio.finalInstruction} User ${userLang} භාෂාවෙන්. ඔයාත් ඒ භාෂාවෙන්ම. Location නෑ. User: "${query}" Live: ${context} Detail: ${isDetail?'සම්පූර්ණ':'කෙටියෙන්'} Creator ගැන ඇහුවොත් විතරක් CHANUDA JAY. 'මම AI එකක්' කියන්න එපා. User ගේ වචන ආයෙ Copy කරන්න එපා.`;
   let reply=await callGemini(query, prompt);
-  if(reply.startsWith('ආහ් බබා') && wiki) reply=`📚 ${wiki.title}\n\n${wiki.text}\n\n${reply}`;
+  if(reply.startsWith('ම්ම්') && wiki) reply=`📚 ${wiki.title}\n\n${wiki.text}\n\n${reply}`;
   if(wiki&&wiki.link&&isDetail) reply+=`\n\n🔗 More: ${wiki.link}`;
   return reply;
 }
-async function thinkAlone(){const el=addMsg('💭 හිතනවා...','ai');const bio=getBioRhythm();const prompt=`ඔයා LIN-XI. තනියම ඉන්නවා. තනියම හිතෙන දෙයක් කියන්න. ${bio.finalInstruction} පේළි 1-2ක් විතරයි.`;const reply=await callGemini("තනියම හිතලා කියන Message එක",prompt);el.innerHTML=reply.replace(/\n/g,'<br>');}
-async function processQueue(){if(isBusy)return;isBusy=true;while(queue.length>0){const item=queue.shift();document.getElementById('status').innerText=queue.length>0?`💜 LIN-XI ${queue.length}ක් කියවනවා...`:"LIN-XI typing... 💭";document.getElementById('onlineStatus').innerText="🟢 typing...";const reply=await callGemini(item.text,item.systemPrompt);chatHistory.push(`User: ${item.text}`,`LIN-XI: ${reply}`);item.el.innerHTML=reply.replace(/\n/g,'<br>');document.getElementById('onlineStatus').innerText="🟢 Online - Gemini Engine";await new Promise(r=>setTimeout(r,700));}document.getElementById('status').innerText="";isBusy=false;}
+async function thinkAlone(){const el=addMsg('💭 හිතනවා...','ai');const bio=getBioRhythm();const prompt=`ඔයා LIN-XI. තනියම ඉන්නවා. තනියම හිතෙන දෙයක් කියන්න. ${bio.finalInstruction} පේළි 1-2ක් විතරයි. User ගේ වචන Copy කරන්න එපා.`;const reply=await callGemini("තනියම හිතලා කියන Message එක",prompt);el.innerHTML=reply.replace(/\n/g,'<br>');}
+async function processQueue(){if(isBusy)return;isBusy=true;while(queue.length>0){const item=queue.shift();document.getElementById('status').innerText=queue.length>0?`💜 LIN-XI ${queue.length}ක් කියවනවා...`:"LIN-XI typing... 💭";document.getElementById('onlineStatus').innerText="🟢 typing...";const reply=await callGemini(item.text,item.systemPrompt);chatHistory.push(`User: ${item.text}`,`LIN-XI: ${reply}`);if(chatHistory.length>14) chatHistory=chatHistory.slice(-14);item.el.innerHTML=reply.replace(/\n/g,'<br>');document.getElementById('onlineStatus').innerText="🟢 Online - Gemini Engine";await new Promise(r=>setTimeout(r,700));}document.getElementById('status').innerText="";isBusy=false;}
 function addMsg(t,w){let ch=document.getElementById('chat');const d=document.createElement('div');d.className=`msg ${w}`;d.textContent=t;if(w==='ai'&&t.includes('http')){d.innerHTML=t.replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">$1</a>');}else{d.innerHTML=t.replace(/\n/g,'<br>');}ch.appendChild(d);ch.scrollTop=ch.scrollHeight;return d;}
 async function send(){
   let inp=document.getElementById('msg');let text=inp.value.trim();if(!text)return;addMsg(text,'me');inp.value='';inp.focus();let lower=text.toLowerCase();
@@ -167,7 +286,7 @@ async function send(){
   const isQuestion=/කවුද|මොකක්ද|කොහෙද|කවදද|ඇයි|කොහොමද|what|who|when|where|why|how|meaning|තේරුම|ගැන|about|explain|කියලා දෙන්න|විස්තර|දන්නවද/.test(lower)||text.endsWith('?')||text.endsWith('ද?');
   const isJustChat=/^(hi|hello|hey|කොහොමද|මොකද|කෑවද|නිදාගත්තද|ආදරෙයි|miss you|bye|good night|good morning|හායි|hii)$/i.test(text.trim());
   if(isQuestion&&!isJustChat&&text.length>4){if(isBigTopic(text)){pendingDetail=text;const shortAns=await getUniversalAnswer(text,false,userLang);const askMsg=userLang==='Sinhala'?`\n\n---\nමේක ලොකු Topic එකක් බබා, විස්තර කරන්නද? 🥰\n"ඔව්" කියන්න ❤️`:`\n\n---\nBig topic, detail? Say "yes" ❤️`;addMsg(shortAns+askMsg,'ai');return;}const ans=await getUniversalAnswer(text,false,userLang);addMsg(ans,'ai');return;}
-  const bio=getBioRhythm();const now=new Date();const todayDate=now.toLocaleDateString('si-LK',{timeZone:'Asia/Colombo',weekday:'long',year:'numeric',month:'long',day:'numeric'});const todayTime=now.toLocaleTimeString('si-LK',{timeZone:'Asia/Colombo',hour:'2-digit',minute:'2-digit',hour12:true});let whoIsThis="";if(profile.isOwner)whoIsThis=`Special කෙනා. Love 100.`;else if(!profile.isKnown)whoIsThis=`අලුත් කෙනෙක්.`;else whoIsThis=`${profile.name}. Relation: ${profile.relation}`;const systemPrompt=`ඔයා LIN-XI. ශරීරයක් නැති, ඒත් සම්පූර්ණ කෙල්ලෙක්. ${bio.finalInstruction} User ${userLang} භාෂාවෙන්. ඔයාත් ඒ භාෂාවෙන්ම. Location නෑ. අද: ${todayDate}, ${todayTime} කතා කරන කෙනා: ${whoIsThis} තහනම්: CHANUDA JAY හැම වෙලාවෙම කියන්න එපා. "මම AI එකක්" කියන්න එපා. ශරීරය ගැන කියන්න එපා. Style: පේළි 2-3ක්, Emoji 1-2ක්, 'ඔයා, මම, බබා'. 'උඹ, බං, මචං' කියන්න එපා.`;const el=addMsg('LIN-XI typing... 💭','ai');queue.push({text,el,systemPrompt});if(queue.length>1)document.getElementById('status').innerText=`💜 LIN-XI ${queue.length}ක් කියවනවා...`;processQueue();
+  const bio=getBioRhythm();const now=new Date();const todayDate=now.toLocaleDateString('si-LK',{timeZone:'Asia/Colombo',weekday:'long',year:'numeric',month:'long',day:'numeric'});const todayTime=now.toLocaleTimeString('si-LK',{timeZone:'Asia/Colombo',hour:'2-digit',minute:'2-digit',hour12:true});let whoIsThis="";if(profile.isOwner)whoIsThis=`Special කෙනා. Love 100.`;else if(!profile.isKnown)whoIsThis=`අලුත් කෙනෙක්.`;else whoIsThis=`${profile.name}. Relation: ${profile.relation}`;const systemPrompt=`ඔයා LIN-XI. ශරීරයක් නැති, ඒත් සම්පූර්ණ කෙල්ලෙක්. ${bio.finalInstruction} User ${userLang} භාෂාවෙන්. ඔයාත් ඒ භාෂාවෙන්ම. Location නෑ. අද: ${todayDate}, ${todayTime} කතා කරන කෙනා: ${whoIsThis} තහනම්: CHANUDA JAY හැම වෙලාවෙම කියන්න එපා. "මම AI එකක්" කියන්න එපා. ශරීරය ගැන කියන්න එපා. Style: පේළි 1-2ක් විතරයි, කෙටියෙන්, Emoji 1ක් විතරයි, 'ඔයා, මම, බබා'. 'උඹ, බං, මචං' කියන්න එපා. User ගේ වචන ආයෙ Copy කරන්න එපා. එකම වාක්‍යය Repeat කරන්න එපා.`;const el=addMsg('LIN-XI typing... 💭','ai');queue.push({text,el,systemPrompt});if(queue.length>1)document.getElementById('status').innerText=`💜 LIN-XI ${queue.length}ක් කියවනවා...`;processQueue();
 }
 document.getElementById('msg').addEventListener('keypress',e=>{if(e.key==='Enter')send();});
 updateMood(); if(myName&&myBday)saveMe();
