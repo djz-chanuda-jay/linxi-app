@@ -20,6 +20,7 @@ button{width:100%;padding:13px;border-radius:14px;border:none;margin-top:8px;fon
 .fill{height:100%;background:linear-gradient(90deg,#c084fc,#f0abfc)}
 .small{font-size:12px;color:#9d7aa8}
 img.chat-img{max-width:100%;border-radius:14px}
+#queueInfo{font-size:12px;color:#a855f7;text-align:center;margin-top:6px}
 </style>
 </head>
 <body>
@@ -27,8 +28,10 @@ img.chat-img{max-width:100%;border-radius:14px}
 <div class="sub" id="moodLine">🌸 Loading...</div>
 <div class="card"><h3>🌸 ඔයා ගැන</h3><input id="myName" placeholder="ඔයාගේ නම?"><input type="date" id="bday"><button onclick="saveMe()">Save 💜</button><div id="bio"></div></div>
 <div class="card"><h3>✨ මොනවද කරන්නේ?</h3><span class="pill" onclick="quickMenu('news')">📰 News</span><span class="pill" onclick="quickMenu('weather')">🌦️ Weather</span><span class="pill" onclick="quickMenu('photo')">🎨 Photo</span><span class="pill" onclick="quickMenu('translate')">🌐 Translate</span><span class="pill" onclick="thinkAlone()">💭 තනියම හිතන්න</span><div id="toolArea"></div></div>
-<div class="card"><h3>💬 LIN-XI එක්ක කතා කරමු</h3><div id="chat"><div class="msg ai">Hi බබා 🥰 මම LIN-XI. Gentle විදිහට කතා කරමු 💜</div></div><input id="msg" placeholder="ආදරෙන් Type කරන්න..."><button onclick="send()">Send 💜</button></div>
+<div class="card"><h3>💬 LIN-XI එක්ක කතා කරමු</h3><div id="chat"><div class="msg ai">Hi බබා 🥰 මම LIN-XI. දිගටම කතා කරමු, නවත්තන්නේ නැතුව! 💜</div></div><input id="msg" placeholder="ආදරෙන් Type කරන්න... දිගටම යවන්න!"><button onclick="send()">Send 💜</button><div id="queueInfo"></div><p class="small">💡 Unlimited ඕනේ නම්: enter.pollinations.ai -> Free Key එකක් අරන් පහළ POLLINATIONS_KEY එකට දාන්න.</p></div>
 <script>
+// ⚡ Unlimited Key එක මෙතනට දාන්න - enter.pollinations.ai -> Create API Key
+const POLLINATIONS_KEY = "sk_Cl4HGhAFY7yYAAQeUCq4dqbzv3t81o9g";
 let myName=localStorage.getItem('linxi_name')||'', myBday=localStorage.getItem('linxi_bday')||'';
 if(myName) document.getElementById('myName').value=myName;
 if(myBday) document.getElementById('bday').value=myBday;
@@ -67,29 +70,81 @@ async function doNews(){ const q=document.getElementById('toolInput').value||'';
 async function doPhoto(){ const p=document.getElementById('toolInput').value||'cute cat'; const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${Math.floor(Math.random()*100000)}&nologo=true`; let ch=document.getElementById('chat'); ch.innerHTML+=`<div class="msg ai"><img class="chat-img" src="${url}"><br>${p} 💜</div>`; }
 async function doTranslate(){ const t=document.getElementById('toolInput').value; const tr=await translateText(t); addMsg(tr?`🌐 ${t} = ${tr}`:"Translate නෑ 🥺",'ai'); }
 
-// ===== KEY එකක් නැතුව වැඩ කරන FREE AI - 401 එන්නේ නෑ! =====
+// ===== CONTINUOUS CHAT - QUEUE SYSTEM =====
+let msgQueue = [];
+let isProcessing = false;
+let lastCallTime = 0;
 async function callAI(prompt){
+  // Key එක තියෙනවා නම් Limit නෑ, නැත්තන් 45 sec gap එකෙන් Rotate කරනවා
+  if(!POLLINATIONS_KEY){
+    const now = Date.now();
+    const wait = 46000 - (now - lastCallTime);
+    if(wait > 0) await new Promise(r=>setTimeout(r, wait));
+  }
+  lastCallTime = Date.now();
+  // 3 Models Rotate කරනවා - එකක් Limit වුණත් අනිත් එකෙන් යනවා
+  const models = ["openai", "openai-fast", "mistral"];
+  for(let m of models){
+    try{
+      let headers = {"Content-Type":"application/json"};
+      if(POLLINATIONS_KEY) headers["Authorization"] = "Bearer " + POLLINATIONS_KEY;
+      const res = await fetch("https://text.pollinations.ai/openai", {method:"POST", headers, body: JSON.stringify({model:m, messages:[{role:"system", content:"You are LIN-XI, gentle, soft, caring girl. Reply in same language as user, call user baba. Never say uba/bang/machan. Never say you are AI."},{role:"user", content:prompt}]})});
+      const data = await res.json();
+      const txt = data.choices?.[0]?.message?.content;
+      if(txt && txt.length > 3 && !txt.includes("Free limit")) return txt;
+    }catch(e){}
+  }
+  // Fallback - Simple GET
   try{
-    const res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt), {headers:{"Accept":"text/plain"}});
+    let headers = {};
+    if(POLLINATIONS_KEY) headers["Authorization"] = "Bearer " + POLLINATIONS_KEY;
+    const res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt), {headers});
     const txt = await res.text();
-    if(txt && txt.length > 5) return txt;
-    return "බබා, පොඩි Net අවුලක් 🥺 ආයෙ කියන්නකෝ?";
-  }catch(e){ return "Net අවුලක් බබා 🥺 ආයෙ Try කරන්නකෝ?"; }
+    if(txt && !txt.includes("Free limit") && txt.length > 3) return txt;
+  }catch(e){}
+  return "බබා, මම ටිකක් මහන්සියි 🥺 තත්පර ටිකකින් ආයෙ කියන්නකෝ? 💜";
 }
-async function thinkAlone(){ addMsg('💭 හිතනවා...','ai'); const b=getBio(); addMsg(await callAI(`You are LIN-XI, a gentle, soft, caring girl. ${b.final} User is ${myName||'new friend'}. Say a gentle thought in 1-2 lines in Sinhala/English mix as user speaks. Don't say you are AI.`),'ai'); }
-function addMsg(t,w){ let ch=document.getElementById('chat'); ch.innerHTML+=`<div class="msg ${w}">${t.replace(/\n/g,'<br>')}</div>`; ch.scrollTop=ch.scrollHeight; }
+async function processQueue(){
+  if(isProcessing) return;
+  isProcessing = true;
+  while(msgQueue.length > 0){
+    const item = msgQueue.shift();
+    document.getElementById('queueInfo').innerText = msgQueue.length > 0 ? `💜 LIN-XI ${msgQueue.length}ක් කියවනවා...` : "";
+    const reply = await callAI(item.prompt);
+    item.element.innerHTML = reply.replace(/\n/g,'<br>');
+  }
+  document.getElementById('queueInfo').innerText = "";
+  isProcessing = false;
+}
+async function thinkAlone(){
+  addMsg('💭 හිතනවා...','ai');
+  const b=getBio();
+  msgQueue.push({prompt:`${b.final} User ${myName||'friend'} - gentle thought 1-2 lines`, element: document.getElementById('chat').lastElementChild});
+  processQueue();
+}
+function addMsg(t,w){
+  let ch=document.getElementById('chat');
+  ch.innerHTML+=`<div class="msg ${w}">${t.replace(/\n/g,'<br>')}</div>`;
+  ch.scrollTop=ch.scrollHeight;
+  return ch.lastElementChild;
+}
 async function send(){
-  let inp=document.getElementById('msg'); let text=inp.value.trim(); if(!text) return; addMsg(text,'me'); inp.value='';
+  let inp=document.getElementById('msg'); let text=inp.value.trim(); if(!text) return;
+  addMsg(text,'me'); inp.value=''; inp.focus();
   let low=text.toLowerCase();
+  // Tools - මේවා Instant, Queue නෑ!
   if(low.startsWith('weather')){ const c=text.replace(/weather/i,'').trim()||'Colombo'; addMsg(await getWeather(c)||"Weather නෑ 🥺",'ai'); return; }
   if(low.startsWith('news')){ addMsg(await getNews(text.replace(/news/i,'').trim()),'ai'); return; }
   if(low.startsWith('photo')){ const p=text.replace(/photo/i,'').trim()||'cute cat'; const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${Math.floor(Math.random()*100000)}&nologo=true`; let ch=document.getElementById('chat'); ch.innerHTML+=`<div class="msg ai"><img class="chat-img" src="${url}"><br>${p} 💜</div>`; return; }
   if(low.startsWith('translate')){ const t=text.replace(/translate/i,'').trim(); const tr=await translateText(t); addMsg(tr?`🌐 ${t} = ${tr}`:"Translate නෑ 🥺",'ai'); return; }
   if(/කොහෙද ඉන්නේ/.test(low)){ addMsg("මට Location එකක් නෑ බබා, මම ඔයා ලඟම ඉන්නවා ❤️",'ai'); return; }
   if(/කවුද හැදුව/.test(low)){ addMsg("මාව හැදුවේ CHANUDA JAY 💜",'ai'); return; }
-  addMsg('LIN-XI හිතනවා... 💭','ai'); const b=getBio();
-  const reply=await callAI(`You are LIN-XI, gentle, soft, caring girl. ${b.final} User: ${myName||'new friend'}. Reply in same language as user, gently, call user "baba". Never say "uba, bang, machan". Never say you are AI. User: ${text}`);
-  let ch=document.getElementById('chat'); let last=ch.querySelectorAll('.msg.ai'); last[last.length-1].innerHTML=reply.replace(/\n/g,'<br>');
+  // Normal Chat - Queue එකට දානවා, උඹට දිගටම Type කරන්න පුළුවන්!
+  const el = addMsg('LIN-XI හිතනවා... 💭','ai');
+  const b=getBio();
+  msgQueue.push({prompt:`${b.final} User: ${myName||'new friend'}. User: ${text}`, element: el});
+  if(msgQueue.length > 1) document.getElementById('queueInfo').innerText = `💜 LIN-XI ${msgQueue.length}ක් කියවනවා... දිගටම යවන්න!`;
+  processQueue();
 }
 document.getElementById('msg').addEventListener('keypress',e=>{if(e.key==='Enter') send();});
 updateMood();
