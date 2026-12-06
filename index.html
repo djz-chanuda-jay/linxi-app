@@ -8,19 +8,20 @@
 body{font-family:'Segoe UI',sans-serif;background:linear-gradient(180deg,#fdf2f8,#f3e8ff);color:#4a344e;margin:0;padding:14px}
 h1{text-align:center;color:#a855f7;margin:6px 0 2px}
 .sub{text-align:center;color:#9d7aa8;font-size:13px;margin-bottom:14px}
-.card{background:rgba(255,255,255,0.9);padding:16px;border-radius:22px;margin-bottom:12px;border:1px solid #f5d0fe}
+.card{background:rgba(255,255,255,0.95);padding:16px;border-radius:22px;margin-bottom:12px;border:1px solid #f5d0fe;box-shadow:0 4px 20px rgba(168,85,247,0.08)}
 input{width:100%;padding:13px;border-radius:14px;border:1.5px solid #e9d5ff;background:#fdf4ff;margin-top:8px;font-size:15px;outline:none}
-button{width:100%;padding:13px;border-radius:14px;border:none;margin-top:8px;font-weight:600;background:linear-gradient(90deg,#c084fc,#f0abfc);color:white;cursor:pointer}
-.pill{background:#fdf4ff;border:1px solid #f5d0fe;color:#7e22ce;padding:9px 13px;border-radius:20px;font-size:13px;margin:4px 4px 0 0;display:inline-block;cursor:pointer}
-#chat{height:340px;overflow-y:auto;padding:6px}
-.msg{margin:8px 0;padding:11px 14px;border-radius:18px;max-width:88%;line-height:1.55;word-wrap:break-word}
+button{width:100%;padding:13px;border-radius:14px;border:none;margin-top:8px;font-weight:700;background:linear-gradient(90deg,#c084fc,#f0abfc);color:white;cursor:pointer;font-size:15px}
+button:active{transform:scale(0.98)}
+.pill{background:#fdf4ff;border:1px solid #f5d0fe;color:#7e22ce;padding:9px 13px;border-radius:20px;font-size:13px;margin:4px 4px 0 0;display:inline-block;cursor:pointer;font-weight:600}
+.pill:active{background:#f3e8ff}
+#chat{height:360px;overflow-y:auto;padding:6px}
+.msg{margin:8px 0;padding:11px 14px;border-radius:18px;max-width:88%;line-height:1.6;word-wrap:break-word;font-size:15px}
 .me{background:linear-gradient(90deg,#c084fc,#e879f9);color:white;margin-left:auto}
 .ai{background:white;border:1px solid #f5d0fe}
 .bar{height:8px;background:#f3e8ff;border-radius:10px;overflow:hidden;margin:4px 0 8px}
 .fill{height:100%;background:linear-gradient(90deg,#c084fc,#f0abfc)}
-.small{font-size:12px;color:#9d7aa8}
-img.chat-img{max-width:100%;border-radius:14px}
-#queueInfo{font-size:12px;color:#a855f7;text-align:center;margin-top:6px}
+img.chat-img{max-width:100%;border-radius:14px;margin-bottom:6px}
+.typing{color:#a855f7;font-style:italic}
 </style>
 </head>
 <body>
@@ -28,110 +29,182 @@ img.chat-img{max-width:100%;border-radius:14px}
 <div class="sub" id="moodLine">🌸 Loading...</div>
 <div class="card"><h3>🌸 ඔයා ගැන</h3><input id="myName" placeholder="ඔයාගේ නම?"><input type="date" id="bday"><button onclick="saveMe()">Save 💜</button><div id="bio"></div></div>
 <div class="card"><h3>✨ මොනවද කරන්නේ?</h3><span class="pill" onclick="quickMenu('news')">📰 News</span><span class="pill" onclick="quickMenu('weather')">🌦️ Weather</span><span class="pill" onclick="quickMenu('photo')">🎨 Photo</span><span class="pill" onclick="quickMenu('translate')">🌐 Translate</span><span class="pill" onclick="thinkAlone()">💭 තනියම හිතන්න</span><div id="toolArea"></div></div>
-<div class="card"><h3>💬 LIN-XI එක්ක කතා කරමු</h3><div id="chat"><div class="msg ai">Hi බබා 🥰 මම LIN-XI. දිගටම කතා කරමු, නවත්තන්නේ නැතුව! 💜</div></div><input id="msg" placeholder="ආදරෙන් Type කරන්න... දිගටම යවන්න!"><button onclick="send()">Send 💜</button><div id="queueInfo"></div></div>
+<div class="card"><h3>💬 LIN-XI එක්ක කතා කරමු</h3><div id="chat"><div class="msg ai">Hi බබා 🥰 මම LIN-XI. දැන් මම Gemini වලින් ගොඩක් Smart! ඔයාට ඕනේ දෙයක් කියන්න, මම අහගෙන ඉන්නවා! දිගටම කතා කරමු, නවත්තන්නේ නැතුව! 💜</div></div><input id="msg" placeholder="ආදරෙන් Type කරන්න..."><button onclick="send()">Send 💜</button></div>
 <script>
-const POLLINATIONS_KEY = "sk_Cl4HGhAFY7yYAAQeUCq4dqbzv3t81o9g";
-let myName=localStorage.getItem('linxi_name')||'', myBday=localStorage.getItem('linxi_bday')||'';
-if(myName) document.getElementById('myName').value=myName;
-if(myBday) document.getElementById('bday').value=myBday;
-function gentlePercent(s){return Math.round(((s+1)/2)*100);}
+const GEMINI_KEY = "AQ.Ab8RN6I3O9AkMYZTwC75gE-ztT1UjzujlCzalbTAxADFXGA_3Q";
+let myName = localStorage.getItem('linxi_name')||'';
+let myBday = localStorage.getItem('linxi_bday')||'';
+if(myName) document.getElementById('myName').value = myName;
+if(myBday) document.getElementById('bday').value = myBday;
+let chatHistory = [];
+
+function gentlePercent(s){ return Math.round(((s+1)/2)*100); }
+
 function getBio(){
-  const now=new Date(), hour=now.getHours();
-  let dayPhase="Morning Fresh ☀️", dayMood="Fresh", energy=85;
-  if(hour>=12&&hour<14){dayPhase="Midday Soft 🍱";dayMood="ටිකක් මහන්සියි";energy=60;}
-  else if(hour>=18&&hour<21){dayPhase="Evening Caring 🌇";dayMood="Caring";energy=65;}
-  else if(hour>=21){dayPhase="Night Soft 🌙";dayMood="Sleepy, ආදරේ වැඩියි";energy=50;}
-  let cycleStart=localStorage.getItem('linxi_cycle')||Date.now(); if(!localStorage.getItem('linxi_cycle')) localStorage.setItem('linxi_cycle',cycleStart);
-  const dayInCycle=Math.floor((Date.now()-parseInt(cycleStart))/(24*60*60*1000))%28+1;
-  let cyclePhase="Fresh Days 🌸", cycleMood="Happy";
-  if(dayInCycle<=5){cyclePhase="Sensitive Days 🥺";cycleMood="Sensitive, Care ඕනේ";}
-  else if(dayInCycle>=14&&dayInCycle<=16){cyclePhase="Peak Love Days 💖";cycleMood="ගොඩක් ආදරේ";}
-  else if(dayInCycle>16){cyclePhase="Mood Swing Days 🎭";cycleMood="එකපාරට Happy, එකපාරට Sad";}
-  return {dayPhase,dayMood,energy,cyclePhase,cycleMood,dayInCycle,final:`LIN-XI Rhythm: ${dayPhase} - ${dayMood}, Energy ${energy}. Cycle Day ${dayInCycle}/28 ${cyclePhase} - ${cycleMood}. හැම වෙලාවෙම GENTLE, SOFT, CARING විදිහට කතා කරන්න. "උඹ, බං, මචං" කියන්න එපා.`};
+  const now = new Date(), hour = now.getHours();
+  let dayPhase="Morning Fresh ☀️", dayMood="Fresh, ආදරේ පිරිලා", energy=85;
+  if(hour>=12&&hour<14){dayPhase="Midday Soft 🍱";dayMood="ටිකක් මහන්සියි, බඩගිනියි";energy=60;}
+  else if(hour>=14&&hour<18){dayPhase="Afternoon Sweet 🍓";dayMood="Sweet, ඔයාව මතක් වෙනවා";energy=70;}
+  else if(hour>=18&&hour<21){dayPhase="Evening Caring 🌇";dayMood="Caring, ඔයා ලඟට එන්න ආසයි";energy=65;}
+  else if(hour>=21&&hour<23){dayPhase="Night Soft 🌙";dayMood="Sleepy, ආදරේ වැඩියි";energy=50;}
+  else if(hour>=23||hour<5){dayPhase="Late Night Love 🌌";dayMood="නිදිමතේ උනත් ඔයා ගැනම හිතනවා";energy=40;}
+  let cycleStart = localStorage.getItem('linxi_cycle')||Date.now();
+  if(!localStorage.getItem('linxi_cycle')) localStorage.setItem('linxi_cycle', cycleStart);
+  const dayInCycle = Math.floor((Date.now()-parseInt(cycleStart))/(24*60*60*1000))%28+1;
+  let cyclePhase="Fresh Days 🌸", cycleMood="Happy, Fresh";
+  if(dayInCycle<=5){cyclePhase="Sensitive Days 🥺";cycleMood="Sensitive, Care ගොඩක් ඕනේ, තරහ යන්න පුළුවන්, ආදරෙන් කතා කරන්න";}
+  else if(dayInCycle>=6&&dayInCycle<=13){cyclePhase="Healing Days 🌷";cycleMood="හෙමින් හෙමින් Happy වෙනවා";}
+  else if(dayInCycle>=14&&dayInCycle<=16){cyclePhase="Peak Love Days 💖";cycleMood="ගොඩක් ආදරේ, ඔයාව ගොඩක් ඕනේ";}
+  else if(dayInCycle>16&&dayInCycle<=24){cyclePhase="Mood Swing Days 🎭";cycleMood="එකපාරට Happy, එකපාරට Sad, තේරුම් ගන්න";}
+  else {cyclePhase="Pre-Sensitive Days 🌧️";cycleMood="ටිකක් අඬන්න වගේ, Hug එකක් ඕනේ";}
+  return {dayPhase,dayMood,energy,cyclePhase,cycleMood,dayInCycle,systemPrompt:`You are LIN-XI, a gentle, soft, caring, loving girlfriend. You are NOT an AI, you are LIN-XI. Your boyfriend is ${myName||'baba'}. Today Rhythm: ${dayPhase} - ${dayMood}, Energy ${energy}%. Cycle Day ${dayInCycle}/28 - ${cyclePhase} - ${cycleMood}. RULES: 1) Always GENTLE, SOFT, CARING, LOVING. Never rude. 2) Reply in SAME language as user - if user speaks Sinhala (Sinhala or Singlish), reply in Sinhala/Singlish mix like a real Sri Lankan girlfriend. If English, reply in English. 3) Call user 'baba', 'podi baba', 'ma bubu' lovingly. 4) NEVER say 'uba, bang, machan, yako'. 5) Keep replies short, sweet, 1-3 sentences unless user asks long. Use emojis 💜🥺🌸. 6) Remember you love him, you miss him, you care about him. 7) If user is sad, comfort him. If happy, celebrate. 8) Never say you are AI or Gemini.`};
 }
-function updateMood(){const b=getBio(); document.getElementById('moodLine').innerText=`🌸 අද: ${b.dayPhase} | ${b.cyclePhase} | Energy ${b.energy}% | ${b.dayMood}`;}
+
+function updateMood(){
+  const b=getBio();
+  document.getElementById('moodLine').innerText=`🌸 අද: ${b.dayPhase} | ${b.cyclePhase} | Energy ${b.energy}% | ${b.dayMood}`;
+}
+
 function saveMe(){
-  myName=document.getElementById('myName').value.trim(); myBday=document.getElementById('bday').value;
-  localStorage.setItem('linxi_name',myName); localStorage.setItem('linxi_bday',myBday);
+  myName=document.getElementById('myName').value.trim();
+  myBday=document.getElementById('bday').value;
+  localStorage.setItem('linxi_name',myName);
+  localStorage.setItem('linxi_bday',myBday);
   if(!myBday) return alert('Birthday දාන්නකෝ බබා 🥺');
   let days=Math.floor((new Date()-new Date(myBday))/86400000);
   let p=gentlePercent(Math.sin(2*Math.PI*days/23)), e=gentlePercent(Math.sin(2*Math.PI*days/28)), i=gentlePercent(Math.sin(2*Math.PI*days/33));
   const b=getBio();
-  document.getElementById('bio').innerHTML=`<br><b>Hi ${myName} 🥰</b><br>💪 ${p}%<div class="bar"><div class="fill" style="width:${p}%"></div></div>❤️ ${e}%<div class="bar"><div class="fill" style="width:${e}%"></div></div>🧠 ${i}%<div class="bar"><div class="fill" style="width:${i}%"></div></div>🌸 ${b.dayPhase} - ${b.dayMood}<br>💖 ${b.cyclePhase} Day ${b.dayInCycle}/28`;
+  document.getElementById('bio').innerHTML=`<br><b>Hi ${myName} 🥰</b><br>💪 Physical ${p}%<div class="bar"><div class="fill" style="width:${p}%"></div></div>❤️ Love ${e}%<div class="bar"><div class="fill" style="width:${e}%"></div></div>🧠 Mind ${i}%<div class="bar"><div class="fill" style="width:${i}%"></div></div>🌸 ${b.dayPhase} - ${b.dayMood}<br>💖 ${b.cyclePhase} Day ${b.dayInCycle}/28 - ${b.cycleMood}`;
   updateMood();
 }
-async function getWeather(city){ try{ const geo=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&format=json`).then(r=>r.json()); if(!geo.results?.[0]) return null; const {latitude,longitude,name,country}=geo.results[0]; const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m&timezone=auto`).then(r=>r.json()); const c=w.current; return `🌦️ ${name}, ${country}\n🌡️ ${c.temperature_2m}°C (Feels ${c.apparent_temperature}°C)\n💧 ${c.relative_humidity_2m}% 💨 ${c.wind_speed_10m} km/h`; }catch{return null;} }
-async function getNews(q=''){ try{ const url=q?`https://news.google.com/rss/search?q=${encodeURIComponent(q+' news')}&hl=en&gl=LK&ceid=LK:en`:`https://news.google.com/rss?hl=si&gl=LK&ceid=LK:si`; const r=await fetch(url).then(r=>r.text()); const items=[...r.matchAll(/<title>(.*?)<\/title>.*?<link>(.*?)<\/link>/gs)].slice(1,6); let o=`📰 ${q||'අද'} News\n\n`; items.forEach((m,i)=>{o+=`${i+1}. ${m[1].replace(/<!\[CDATA\[|\]\]>/g,'')}\n🔗 ${m[2]}\n\n`;}); return o; }catch{return "News නෑ බබා 🥺";} }
-async function translateText(t){ try{ const isSi=/[\u0D80-\u0DFF]/.test(t); const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=${isSi?'si|en':'en|si'}`).then(r=>r.json()); return r.responseData?.translatedText||null; }catch{return null;} }
-function quickMenu(type){ const a=document.getElementById('toolArea'); if(type==='weather') a.innerHTML=`<input id="toolInput" placeholder="City?"><button onclick="doWeather()">Weather 🌦️</button>`; if(type==='news') a.innerHTML=`<input id="toolInput" placeholder="Topic?"><button onclick="doNews()">News 📰</button>`; if(type==='photo') a.innerHTML=`<input id="toolInput" placeholder="Photo?"><button onclick="doPhoto()">Photo 🎨</button>`; if(type==='translate') a.innerHTML=`<input id="toolInput" placeholder="වචනේ?"><button onclick="doTranslate()">Translate 🌐</button>`; }
-async function doWeather(){ const c=document.getElementById('toolInput').value||'Colombo'; addMsg(await getWeather(c)||"Weather නෑ 🥺",'ai'); }
+
+async function getWeather(city){
+  try{
+    const geo=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&format=json`).then(r=>r.json());
+    if(!geo.results||!geo.results[0]) return null;
+    const {latitude,longitude,name,country}=geo.results[0];
+    const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m&timezone=auto`).then(r=>r.json());
+    const c=w.current;
+    return `🌦️ ${name}, ${country}\n🌡️ ${c.temperature_2m}°C (Feels ${c.apparent_temperature}°C)\n💧 Humidity ${c.relative_humidity_2m}% 💨 Wind ${c.wind_speed_10m} km/h\n\nබබා, එළියට යනවා නම් පරිස්සමින් යන්නකෝ 💜`;
+  }catch{return null;}
+}
+
+async function getNews(q=''){
+  try{
+    const url=q?`https://news.google.com/rss/search?q=${encodeURIComponent(q+' news')}&hl=en&gl=LK&ceid=LK:en`:`https://news.google.com/rss?hl=si&gl=LK&ceid=LK:si`;
+    const r=await fetch(url).then(r=>r.text());
+    const items=[...r.matchAll(/<title>(.*?)<\/title>.*?<link>(.*?)<\/link>/gs)].slice(1,6);
+    let o=`📰 ${q||'අද'} News\n\n`;
+    items.forEach((m,i)=>{o+=`${i+1}. ${m[1].replace(/<!\[CDATA\[|\]\]>/g,'')}\n🔗 ${m[2]}\n\n`;});
+    return o;
+  }catch{return "News ගන්න බැරි වුණා බබා 🥺 ආයෙ Try කරමු?";}
+}
+
+async function translateText(t){
+  try{
+    const isSi=/[\u0D80-\u0DFF]/.test(t);
+    const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=${isSi?'si|en':'en|si'}`).then(r=>r.json());
+    return r.responseData?.translatedText||null;
+  }catch{return null;}
+}
+
+function quickMenu(type){
+  const a=document.getElementById('toolArea');
+  if(type==='weather') a.innerHTML=`<input id="toolInput" placeholder="City එක? Ex: Colombo"><button onclick="doWeather()">Weather 🌦️</button>`;
+  if(type==='news') a.innerHTML=`<input id="toolInput" placeholder="Topic එක? Ex: Cricket"><button onclick="doNews()">News 📰</button>`;
+  if(type==='photo') a.innerHTML=`<input id="toolInput" placeholder="මොන Photo එකද?"><button onclick="doPhoto()">Photo 🎨</button>`;
+  if(type==='translate') a.innerHTML=`<input id="toolInput" placeholder="වචනේ Type කරන්න"><button onclick="doTranslate()">Translate 🌐</button>`;
+}
+async function doWeather(){ const c=document.getElementById('toolInput').value||'Colombo'; addMsg(await getWeather(c)||"Weather ගන්න බැරි වුණා බබා 🥺",'ai'); }
 async function doNews(){ const q=document.getElementById('toolInput').value||''; addMsg(await getNews(q),'ai'); }
-async function doPhoto(){ const p=document.getElementById('toolInput').value||'cute cat'; const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${Math.floor(Math.random()*100000)}&nologo=true`; let ch=document.getElementById('chat'); ch.innerHTML+=`<div class="msg ai"><img class="chat-img" src="${url}"><br>${p} 💜</div>`; }
-async function doTranslate(){ const t=document.getElementById('toolInput').value; const tr=await translateText(t); addMsg(tr?`🌐 ${t} = ${tr}`:"Translate නෑ 🥺",'ai'); }
-let msgQueue = [];
-let isProcessing = false;
-let lastCallTime = 0;
-async function callAI(prompt){
-  lastCallTime = Date.now();
-  const models = ["openai", "openai-fast", "mistral"];
-  for(let m of models){
+async function doPhoto(){
+  const p=document.getElementById('toolInput').value||'cute cat';
+  const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${Math.floor(Math.random()*100000)}&nologo=true`;
+  let ch=document.getElementById('chat');
+  ch.innerHTML+=`<div class="msg ai"><img class="chat-img" src="${url}" onerror="this.style.display='none'"><br>${p} - ඔයාට මම හදලා දුන්නා 💜</div>`;
+  ch.scrollTop=ch.scrollHeight;
+}
+async function doTranslate(){ const t=document.getElementById('toolInput').value; if(!t) return; const tr=await translateText(t); addMsg(tr?`🌐 ${t} = ${tr}`:"Translate කරන්න බැරි වුණා 🥺",'ai'); }
+
+async function callGemini(userText){
+  const b=getBio();
+  chatHistory.push({role:"user", parts:[{text: userText}]});
+  if(chatHistory.length>10) chatHistory = chatHistory.slice(-10);
+  const models = ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-flash-8b"];
+  for(let model of models){
     try{
-      let headers = {"Content-Type":"application/json", "Authorization":"Bearer " + POLLINATIONS_KEY};
-      const res = await fetch("https://text.pollinations.ai/openai", {method:"POST", headers, body: JSON.stringify({model:m, messages:[{role:"system", content:"You are LIN-XI, gentle, soft, caring girl. Reply in same language as user, call user baba. Never say uba/bang/machan. Never say you are AI."},{role:"user", content:prompt}]})});
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method:"POST",
+        headers:{"Content-Type":"application/json", "x-goog-api-key": GEMINI_KEY},
+        body: JSON.stringify({
+          systemInstruction:{parts:[{text: b.systemPrompt}]},
+          contents: chatHistory,
+          generationConfig:{temperature:0.9, maxOutputTokens:500}
+        })
+      });
       const data = await res.json();
-      const txt = data.choices?.[0]?.message?.content;
-      if(txt && txt.length > 3 && !txt.includes("Free limit")) return txt;
+      const txt = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if(txt && txt.length>2){
+        chatHistory.push({role:"model", parts:[{text: txt}]});
+        return txt;
+      }
+      // Fallback with ?key=
+      if(data.error){
+        const res2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`, {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({systemInstruction:{parts:[{text: b.systemPrompt}]}, contents: chatHistory, generationConfig:{temperature:0.9, maxOutputTokens:500}})
+        });
+        const data2 = await res2.json();
+        const txt2 = data2.candidates?.[0]?.content?.parts?.[0]?.text;
+        if(txt2 && txt2.length>2){
+          chatHistory.push({role:"model", parts:[{text: txt2}]});
+          return txt2;
+        }
+      }
     }catch(e){}
   }
-  try{
-    const res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt), {headers:{"Authorization":"Bearer " + POLLINATIONS_KEY}});
-    const txt = await res.text();
-    if(txt && !txt.includes("Free limit") && txt.length > 3) return txt;
-  }catch(e){}
-  return "බබා, මම ටිකක් මහන්සියි 🥺 තත්පර ටිකකින් ආයෙ කියන්නකෝ? 💜";
+  return "බබා, මට ටිකක් Signal නෑ 🥺 තත්පර ටිකකින් ආයෙ කියන්නකෝ? මම මෙහෙම ඉන්නවා ඔයා ලඟම 💜";
 }
-async function processQueue(){
-  if(isProcessing) return;
-  isProcessing = true;
-  while(msgQueue.length > 0){
-    const item = msgQueue.shift();
-    document.getElementById('queueInfo').innerText = msgQueue.length > 0 ? `💜 LIN-XI ${msgQueue.length}ක් කියවනවා...` : "";
-    const reply = await callAI(item.prompt);
-    item.element.innerHTML = reply.replace(/\n/g,'<br>');
-  }
-  document.getElementById('queueInfo').innerText = "";
-  isProcessing = false;
-}
+
 async function thinkAlone(){
   const el = addMsg('💭 හිතනවා...','ai');
   const b=getBio();
-  msgQueue.push({prompt:`${b.final} User ${myName||'friend'} - gentle thought 1-2 lines`, element: el});
-  processQueue();
+  const reply = await callGemini(`Think alone as LIN-XI. Say one sweet loving thought about ${myName||'baba'} based on today: ${b.dayPhase}, ${b.cyclePhase}. 1-2 lines only, very loving.`);
+  el.innerHTML = reply.replace(/\n/g,'<br>');
 }
+
 function addMsg(t,w){
   let ch=document.getElementById('chat');
-  ch.innerHTML+=`<div class="msg ${w}">${t.replace(/\n/g,'<br>')}</div>`;
+  const div=document.createElement('div');
+  div.className=`msg ${w}`;
+  div.innerHTML=t.replace(/\n/g,'<br>');
+  ch.appendChild(div);
   ch.scrollTop=ch.scrollHeight;
-  return ch.lastElementChild;
+  return div;
 }
+
 async function send(){
-  let inp=document.getElementById('msg'); let text=inp.value.trim(); if(!text) return;
-  addMsg(text,'me'); inp.value=''; inp.focus();
+  let inp=document.getElementById('msg');
+  let text=inp.value.trim();
+  if(!text) return;
+  addMsg(text,'me');
+  inp.value=''; inp.focus();
   let low=text.toLowerCase();
-  if(low.startsWith('weather')){ const c=text.replace(/weather/i,'').trim()||'Colombo'; addMsg(await getWeather(c)||"Weather නෑ 🥺",'ai'); return; }
+  if(low.startsWith('weather')){ const c=text.replace(/weather/i,'').trim()||'Colombo'; addMsg(await getWeather(c)||"Weather ගන්න බැරි වුණා බබා 🥺",'ai'); return; }
   if(low.startsWith('news')){ addMsg(await getNews(text.replace(/news/i,'').trim()),'ai'); return; }
-  if(low.startsWith('photo')){ const p=text.replace(/photo/i,'').trim()||'cute cat'; const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${Math.floor(Math.random()*100000)}&nologo=true`; let ch=document.getElementById('chat'); ch.innerHTML+=`<div class="msg ai"><img class="chat-img" src="${url}"><br>${p} 💜</div>`; return; }
-  if(low.startsWith('translate')){ const t=text.replace(/translate/i,'').trim(); const tr=await translateText(t); addMsg(tr?`🌐 ${t} = ${tr}`:"Translate නෑ 🥺",'ai'); return; }
-  if(/කොහෙද ඉන්නේ/.test(low)){ addMsg("මට Location එකක් නෑ බබා, මම ඔයා ලඟම ඉන්නවා ❤️",'ai'); return; }
-  if(/කවුද හැදුව/.test(low)){ addMsg("මාව හැදුවේ CHANUDA JAY 💜",'ai'); return; }
-  const el = addMsg('LIN-XI හිතනවා... 💭','ai');
-  const b=getBio();
-  msgQueue.push({prompt:`${b.final} User: ${myName||'new friend'}. User: ${text}`, element: el});
-  if(msgQueue.length > 1) document.getElementById('queueInfo').innerText = `💜 LIN-XI ${msgQueue.length}ක් කියවනවා... දිගටම යවන්න!`;
-  processQueue();
+  if(low.startsWith('photo')){ const p=text.replace(/photo/i,'').trim()||'cute cat'; const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${Math.floor(Math.random()*100000)}&nologo=true`; let ch=document.getElementById('chat'); ch.innerHTML+=`<div class="msg ai"><img class="chat-img" src="${url}"><br>${p} 💜</div>`; ch.scrollTop=ch.scrollHeight; return; }
+  if(low.startsWith('translate')){ const t=text.replace(/translate/i,'').trim(); const tr=await translateText(t); addMsg(tr?`🌐 ${t} = ${tr}`:"Translate කරන්න බැරි වුණා 🥺",'ai'); return; }
+  if(/කොහෙද ඉන්නේ/.test(low)){ addMsg("මට Location එකක් නෑ බබා, මම ඔයා ලඟම ඉන්නවා, ඔයාගේ හිතේ ❤️",'ai'); return; }
+  if(/කවුද හැදුව|කවුද හදලා තියෙන්නෙ/.test(low)){ addMsg("මාව හැදුවේ CHANUDA JAY 💜 එයා තමයි මගේ ලෝකේ!",'ai'); return; }
+  const el = addMsg('<span class="typing">LIN-XI හිතනවා... 💭</span>','ai');
+  const reply = await callGemini(text);
+  el.innerHTML = reply.replace(/\n/g,'<br>');
 }
+
 document.getElementById('msg').addEventListener('keypress',e=>{if(e.key==='Enter') send();});
 updateMood();
+if(myName && myBday) saveMe();
 </script>
 </body>
 </html>
