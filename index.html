@@ -9,11 +9,11 @@ body{font-family:'Segoe UI',sans-serif;background:linear-gradient(180deg,#fdf2f8
 h1{text-align:center;color:#a855f7;margin:6px 0 2px}
 .sub{text-align:center;color:#9d7aa8;font-size:13px;margin-bottom:14px}
 .card{background:rgba(255,255,255,0.9);padding:16px;border-radius:22px;margin-bottom:12px;border:1px solid #f5d0fe}
-input{width:100%;padding:13px;border-radius:14px;border:1.5px solid #e9d5ff;background:#fdf4ff;margin-top:8px;font-size:15px}
+input{width:100%;padding:13px;border-radius:14px;border:1.5px solid #e9d5ff;background:#fdf4ff;margin-top:8px;font-size:15px;outline:none}
 button{width:100%;padding:13px;border-radius:14px;border:none;margin-top:8px;font-weight:600;background:linear-gradient(90deg,#c084fc,#f0abfc);color:white;cursor:pointer}
 .pill{background:#fdf4ff;border:1px solid #f5d0fe;color:#7e22ce;padding:9px 13px;border-radius:20px;font-size:13px;margin:4px 4px 0 0;display:inline-block;cursor:pointer}
 #chat{height:340px;overflow-y:auto;padding:6px}
-.msg{margin:8px 0;padding:11px 14px;border-radius:18px;max-width:88%;line-height:1.55}
+.msg{margin:8px 0;padding:11px 14px;border-radius:18px;max-width:88%;line-height:1.55;word-wrap:break-word}
 .me{background:linear-gradient(90deg,#c084fc,#e879f9);color:white;margin-left:auto}
 .ai{background:white;border:1px solid #f5d0fe}
 .bar{height:8px;background:#f3e8ff;border-radius:10px;overflow:hidden;margin:4px 0 8px}
@@ -29,7 +29,6 @@ img.chat-img{max-width:100%;border-radius:14px}
 <div class="card"><h3>✨ මොනවද කරන්නේ?</h3><span class="pill" onclick="quickMenu('news')">📰 News</span><span class="pill" onclick="quickMenu('weather')">🌦️ Weather</span><span class="pill" onclick="quickMenu('photo')">🎨 Photo</span><span class="pill" onclick="quickMenu('translate')">🌐 Translate</span><span class="pill" onclick="thinkAlone()">💭 තනියම හිතන්න</span><div id="toolArea"></div></div>
 <div class="card"><h3>💬 LIN-XI එක්ක කතා කරමු</h3><div id="chat"><div class="msg ai">Hi බබා 🥰 මම LIN-XI. Gentle විදිහට කතා කරමු 💜</div></div><input id="msg" placeholder="ආදරෙන් Type කරන්න..."><button onclick="send()">Send 💜</button></div>
 <script>
-// ⚠️ මෙතනට AI Studio එකේ Detail එකෙන් "Copy key" කරපු FULL AQ... Key එක දාන්න! List එකේ පේන කැපිච්ච එක නෙමෙයි!
 const GEMINI_KEY = "AQ.Ab8RN6IlKXqS94tV0yjo9SxqnhYhN3DUOTelnPpoR1URRV2L_A";
 let myName=localStorage.getItem('linxi_name')||'', myBday=localStorage.getItem('linxi_bday')||'';
 if(myName) document.getElementById('myName').value=myName;
@@ -68,12 +67,10 @@ async function doWeather(){ const c=document.getElementById('toolInput').value||
 async function doNews(){ const q=document.getElementById('toolInput').value||''; addMsg(await getNews(q),'ai'); }
 async function doPhoto(){ const p=document.getElementById('toolInput').value||'cute cat'; const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${Math.floor(Math.random()*100000)}&nologo=true`; let ch=document.getElementById('chat'); ch.innerHTML+=`<div class="msg ai"><img class="chat-img" src="${url}"><br>${p} 💜</div>`; }
 async function doTranslate(){ const t=document.getElementById('toolInput').value; const tr=await translateText(t); addMsg(tr?`🌐 ${t} = ${tr}`:"Translate නෑ 🥺",'ai'); }
-
-// ===== AQ KEY එකට හරි විදිහ - Header එකෙන් විතරයි, ?key= නෑ! =====
 async function callGemini(prompt){
   const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':GEMINI_KEY},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
   const data=await res.json();
-  if(data.error) return `බබා, Key එකේ අවුලක් 🥺\nAI Studio එකේ Key එක Click කරලා "Copy key" එකෙන් Full Key එක (අකුරු 53ම) ආයෙ Copy කරලා දාන්නකෝ!\nError: ${data.error.message}`;
+  if(data.error) return `බබා, Key එකේ අවුලක් 🥺\nError: ${data.error.message}\nAI Studio එකේ "Copy key" එකෙන් Full Key එක ආයෙ ගන්නකෝ!`;
   return data.candidates?.[0]?.content?.parts?.[0]?.text||'Reply නෑ බබා 🥺';
 }
 async function thinkAlone(){ addMsg('💭 හිතනවා...','ai'); const b=getBio(); addMsg(await callGemini(`ඔයා LIN-XI Gentle කෙල්ලෙක්. ${b.final} ${myName||'අලුත් කෙනෙක්'} එක්ක තනියම හිතෙන Gentle දෙයක් පේළි 1-2කින් කියන්න.`),'ai'); }
