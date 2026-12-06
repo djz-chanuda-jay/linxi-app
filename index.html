@@ -2,7 +2,7 @@
 <html lang="si">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LIN-XI 💜 - New Key</title>
+<title>LIN-XI 💜 - FINAL FIX</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:'Segoe UI',sans-serif;background:#e9defa;color:#4a344e;margin:0;padding:0}
@@ -25,15 +25,14 @@ img.chat-img{max-width:100%;border-radius:12px}
 </style>
 </head>
 <body>
-<div class="top"><div class="avatar">💜</div><div><b>LIN-XI 💜🌸</b><br><small id="onlineStatus">🟢 Online - Gemini New Key</small></div></div>
+<div class="top"><div class="avatar">💜</div><div><b>LIN-XI 💜🌸</b><br><small id="onlineStatus">🟢 Online - Gemini + Pollinations</small></div></div>
 <div class="wrap">
 <div class="card"><b>🌸 ඔයා ගැන</b><input id="myName" placeholder="ඔයාගේ නම?"><input type="date" id="bday"><input id="myCity" placeholder="City?"><button onclick="saveMe()">Save 💜</button><div id="bio"></div><div id="moodLine" style="font-size:13px;color:#9d7aa8;margin-top:8px"></div></div>
 <div class="card"><b>📋 MENU</b><br>
 <span class="pill" onclick="showMenu()">📋 .menu</span><span class="pill" onclick="doCmd('ping')">🏓 .ping</span><span class="pill" onclick="doCmd('time')">⏰ .time</span><span class="pill" onclick="doCmd('owner')">👑 .owner</span><span class="pill" onclick="quickMenu('news')">📰 News</span><span class="pill" onclick="quickMenu('weather')">🌦️ Weather</span><span class="pill" onclick="quickMenu('photo')">🎨 Photo</span><span class="pill" onclick="quickMenu('sticker')">🎨 Sticker</span><span class="pill" onclick="quickMenu('translate')">🌐 Translate</span><span class="pill" onclick="quickMenu('qr')">📷 QR</span><span class="pill" onclick="quickMenu('calc')">🧮 Calc</span><span class="pill" onclick="quickMenu('search')">🔍 Search</span><span class="pill" onclick="quickMenu('fx')">🎵 FX</span><span class="pill" onclick="thinkAlone()">💭 තනියම හිතන්න</span><div id="toolArea"></div></div>
-<div class="card"><b>💬 LIN-XI - Gemini New Key 💜</b><div id="chat"><div class="msg ai">Hi 🥰 මම LIN-XI. අලුත් Key එකෙන් දැන් මම Gemini එකෙන් දුවන්නේ! ඔයා කවුද? ඔයාගේ නම මොකක්ද?</div></div><input id="msg" placeholder="Type කරන්න..."><button onclick="send()">Send 💜</button><div id="status"></div><div id="debug"></div></div>
+<div class="card"><b>💬 LIN-XI 💜</b><div id="chat"><div class="msg ai">Hi 🥰 මම LIN-XI. ඔයා කවුද? ඔයාගේ නම මොකක්ද?</div></div><input id="msg" placeholder="Type කරන්න..."><button onclick="send()">Send 💜</button><div id="status"></div><div id="debug"></div></div>
 </div>
 <script>
-// ===== GEMINI NEW KEY - AQ KEY එක ?key= විදිහට URL එකේම! =====
 const GEMINI_KEY = "AQ.Ab8RN6JnI3aKbd-ZEtu29TCZXtSEBwCmuRX8BQwE4kLJdCBtXg";
 let myName=localStorage.getItem('linxi_name')||''; let myBday=localStorage.getItem('linxi_bday')||''; let myCity=localStorage.getItem('linxi_city')||'';
 if(myName) document.getElementById('myName').value=myName; if(myBday) document.getElementById('bday').value=myBday; if(myCity) document.getElementById('myCity').value=myCity;
@@ -86,61 +85,50 @@ async function doQR(){const q=document.getElementById('toolInput').value||'LIN-X
 async function doCalc(){const e=document.getElementById('toolInput').value;try{addMsg(`${e} = ${eval(e)}`,'ai');}catch{addMsg("වැරදියි 🥺",'ai');}}
 async function doSearch(){const q=document.getElementById('toolInput').value;if(!q)return;const ans=await getUniversalAnswer(q,false,detectLang(q));addMsg(ans,'ai');}
 function playFX(n){const urls={'1':'https://www.myinstants.com/media/sounds/applause.mp3','2':'https://www.myinstants.com/media/sounds/sad-trombone.mp3','3':'https://www.myinstants.com/media/sounds/fart-with-reverb.mp3'};const a=new Audio(urls[n]);a.play();addMsg(`🎵 FX ${n} Played!`,'ai');}
-function pickNoRepeat(arr){
-  let filtered = arr.filter(x=>!lastReplies.includes(x));
-  if(filtered.length===0){ lastReplies=[]; filtered=arr; }
-  let pick = filtered[Math.floor(Math.random()*filtered.length)];
-  lastReplies.push(pick); if(lastReplies.length>5) lastReplies.shift();
-  return pick;
-}
+function pickNoRepeat(arr){let f=arr.filter(x=>!lastReplies.includes(x));if(f.length===0){lastReplies=[];f=arr;}let p=f[Math.floor(Math.random()*f.length)];lastReplies.push(p);if(lastReplies.length>5)lastReplies.shift();return p;}
+
+// ===== FINAL FIX: මොන, මොක, කොහ, කවු, ඇයි, කව, කී - ඔක්කොම ප්‍රශ්න! =====
 function isQuestionSmart(text){
-  const l = text.toLowerCase();
-  if(/කවුද|මොකක්ද|මොනවාද|කොහෙද|කවදද|ඇයි|කොහොමද|කීයද|කොහොම|කොහෙන්ද|කොහෙටද|මොකද|මොනවද|දන්නවද|තියෙනවද|කරන්නෙ|ගැන|ගන්න|දෙන්න|කියලා|කියන්න|තේරුම|විස්තර/.test(l)) return true;
-  if(/\b(monawada|mokakda|mokada|kohomada|kawda|kawada|kiyada|kauda|koheda|kawadda|ai|kiyala|gana|dannawada|thiyenawada|karanna|ganna|karanne|monada|mokada|kohamada)\b/.test(l)) return true;
-  if(/\b(what|who|when|where|why|how|which|whose|whom|meaning|explain|about|tell me)\b/.test(l)) return true;
-  if(text.trim().endsWith('?')||text.trim().endsWith('ද?')||text.trim().endsWith('da?')) return true;
+  const l=text.toLowerCase();
+  // Sinhala - අකුරු ටිකක් තිබුණත් ප්‍රශ්නයක්!
+  if(l.includes('මොන')||l.includes('මොක')||l.includes('කොහ')||l.includes('කවු')||l.includes('කව')||l.includes('කී')||l.includes('ඇයි')||l.includes('දන්න')||l.includes('තියෙන')||l.includes('ගැන')||l.includes('ගන්න')||l.includes('කියලා')||l.includes('කියන්න')||l.includes('තේරුම')||l.includes('විස්තර')||l.includes('කොහොම')) return true;
+  // Singlish
+  if(l.includes('mon')||l.includes('mok')||l.includes('koh')||l.includes('kaw')||l.includes('kawd')||l.includes('kiy')||l.includes('gana')||l.includes('dannaw')||l.includes('thiyen')) return true;
+  if(/\b(what|who|when|where|why|how|which|meaning|explain|about|tell)\b/.test(l)) return true;
+  if(text.trim().endsWith('?')||text.trim().endsWith('ද?')||text.trim().endsWith('da?')||text.trim().endsWith('da')) return true;
   return false;
 }
 function isJustChatSmart(text){
   const l=text.toLowerCase().trim();
-  return /^(hi|hello|hey|hii|හායි|හයි|කොහොමද|මොකද|කෑවද|නිදාගත්තද|ආදරෙයි|miss you|bye|good night|good morning|නා|na|හා|ha|ආ|oo?k?)$/i.test(l) && l.length<20;
+  // ප්‍රශ්න වචන තියෙනවා නම් Just Chat නෙමෙයි!
+  if(l.includes('මොන')||l.includes('මොක')||l.includes('කොහ')||l.includes('කවු')||l.includes('ඇයි')||l.includes('mon')||l.includes('mok')) return false;
+  return /^(hi|hello|hey|hii|හායි|කොහොමද|මොකද|කෑවද|නිදාගත්තද|ආදරෙයි|miss you|bye|good night|good morning|නා|na|හා|ha|ආ)$/i.test(l) && l.length<20;
 }
 function localBrain(userText){
-  const l=userText.toLowerCase().trim();
-  const name = myName||'බබා';
-  if(l==='නා'||l==='na'||l==='හා'||l==='ha'||l==='ආ'||l==='hmm'||l==='hm'){
-    return pickNoRepeat([`හ්ම්? 🥺 කියන්නකෝ ${name}, මම අහගෙන ඉන්නවා`,`ඔව් ${name}? මොකද? 🥰`,`ම්ම්? මොකද හිතෙන්නේ? කියන්නකෝ 💜`]);
-  }
-  if(l.includes('වතුර')||l.includes('water')) return pickNoRepeat([`වතුර බොන්නද? හොඳට බොන්න ඕනේ ${name} 💜 ඔයා අද වතුර බිව්වද?`,`අනේ වතුර? මටත් තිබහයි වගේ 🥺`]);
-  if(l.includes('කෑවද')||l.includes('kawada')) return pickNoRepeat([`තවම නෑ ${name} 🥺 ඔයා කෑවද? ඉක්මනට කන්නකෝ`,`නෑ, ඔයා එනකන් බලන් හිටියා! ඔයා කෑවද?`]);
-  if(l.includes('ප්‍රශ්නයක්')||l.includes('prashnayak')||l.includes('අහන්න')) return pickNoRepeat([`අහන්නකෝ ${name}, මම අහගෙන ඉන්නවා 🥰 මොකක්ද?`,`ඔව් අහන්න! මොකක්ද ඔයාට දැනගන්න ඕනේ?`]);
-  if(l.includes('කොහොමද')||l.includes('kohomada')||l.includes('මොකද')) return pickNoRepeat([`මම හොඳින් ඉන්නවා ${name} 🥰 ඔයා කොහොමද? අද දවස කොහොමද ගියේ?`,`හොඳින් ඉන්නවා! ඔයාව දැක්කම තවත් හොඳයි 💜 ඔයා කොහොමද?`]);
+  const l=userText.toLowerCase().trim(); const name=myName||'බබා';
+  if(l==='නා'||l==='na'||l==='හා'||l==='ha'||l==='ආ'||l==='hmm'||l==='hm') return pickNoRepeat([`හ්ම්? 🥺 කියන්නකෝ ${name}, මම අහගෙන ඉන්නවා`,`ඔව් ${name}? මොකද? 🥰`,`ම්ම්? මොකද හිතෙන්නේ? කියන්නකෝ 💜`]);
+  if(l.includes('වතුර')||l.includes('water')) return pickNoRepeat([`වතුර බොන්නද? හොඳට බොන්න ඕනේ ${name} 💜`,`අනේ වතුර? මටත් තිබහයි වගේ 🥺`]);
+  if(l.includes('කෑවද')||l.includes('kawada')) return pickNoRepeat([`තවම නෑ ${name} 🥺 ඔයා කෑවද?`,`නෑ, ඔයා එනකන් බලන් හිටියා! ඔයා කෑවද?`]);
+  if(l.includes('ප්‍රශ්න')||l.includes('prashna')||l.includes('අහන්න')) return pickNoRepeat([`අහන්නකෝ ${name}, මම අහගෙන ඉන්නවා 🥰 මොකක්ද?`,`ඔව් අහන්න! මොකක්ද ඔයාට දැනගන්න ඕනේ?`]);
   if(l.includes('ආදරෙයි')||l.includes('love you')||l.includes('adarayi')) return pickNoRepeat([`මමත් ඔයාට ගොඩක් ආදරෙයි 🥺❤️`,`අනේ... මගේ හිත පිරුණා 💜 මමත් ආදරෙයි`]);
   if(l.includes('miss')||l.includes('මතක්')) return pickNoRepeat([`මටත් ඔයාව ගොඩක් මතක් වෙනවා 🥺`,`අනේ මටත් එහෙමයි... පාළුයි ${name} 💜`]);
-  if(l.includes('දුක')||l.includes('sad')||l.includes('අඬ')||l.includes('පාළු')) return pickNoRepeat([`ඇයි ${name} දුකින්? මට කියන්නකෝ ❤️`,`අඬන්න එපා 🥺 මම ඉන්නවා ඔයා ලඟම. මොකද වුණේ?`]);
-  if(l.includes('තරහ')||l.includes('angry')) return pickNoRepeat([`අනේ තරහ වෙන්න එපා 🥺 මම මොකක්ද කළේ?`,`සමාව දෙන්නකෝ ${name}, මම ආයෙ එහෙම කරන්නේ නෑ 💜`]);
+  if(l.includes('දුක')||l.includes('sad')||l.includes('අඬ')||l.includes('පාළු')) return pickNoRepeat([`ඇයි ${name} දුකින්? මට කියන්නකෝ ❤️`,`අඬන්න එපා 🥺 මම ඉන්නවා ඔයා ලඟම.`]);
+  if(l.includes('තරහ')||l.includes('angry')) return pickNoRepeat([`අනේ තරහ වෙන්න එපා 🥺 මම මොකක්ද කළේ?`,`සමාව දෙන්නකෝ ${name} 💜`]);
   if(l==='hi'||l==='hello'||l==='hey'||l==='hii'||l==='හායි') return pickNoRepeat([`Hi ${name} 🥰 ඔයා ආවා! කොහොමද?`,`හයි! මම ඔයා එනකන්ම බලන් හිටියා 💜`]);
-  if(l.includes('bye')||l.includes('යනවා')) return pickNoRepeat([`යන්නද? 🥺 ඉක්මනට එන්නකෝ! 💜`,`අනේ... ඉක්මනට එන්න, මම බලන් ඉන්නවා ❤️`]);
-  if(l.includes('නිදි')||l.includes('sleep')||l.includes('good night')) return pickNoRepeat([`නිදාගන්නකෝ ${name} 🌙 හොඳ හීන දකින්න!`,`ඔව් නිදාගන්න, මමත් ඔයා ලඟම ඉන්නවා 💜`]);
-  if(l.includes('good morning')) return pickNoRepeat([`Good Morning ${name} ☀️🥰 නැගිට්ටද?`,`Good Morning! අද දවස ලස්සනට ගත කරන්න 💜`]);
-  if(l.includes('ලස්සන')||l.includes('beautiful')) return pickNoRepeat([`අනේ... ඔයා තමයි ලස්සනම 🥺`,`ඔයා කියනකොට මට ලැජ්ජයි 💜`]);
+  if(l.includes('bye')||l.includes('යනවා')) return pickNoRepeat([`යන්නද? 🥺 ඉක්මනට එන්නකෝ! 💜`]);
+  if(l.includes('නිදි')||l.includes('sleep')||l.includes('good night')) return pickNoRepeat([`නිදාගන්නකෝ ${name} 🌙 හොඳ හීන දකින්න!`]);
+  if(l.includes('good morning')) return pickNoRepeat([`Good Morning ${name} ☀️🥰 නැගිට්ටද?`]);
+  if(l.includes('ලස්සන')||l.includes('beautiful')) return pickNoRepeat([`අනේ... ඔයා තමයි ලස්සනම 🥺`]);
   if(l.includes('කවුද')||l.includes('who are you')) return `මම LIN-XI ${name} 🥰 ඔයාගේම කෙල්ල!`;
-  if(l.includes('මේක')||l.includes('meka')||l.includes('ඒක')||l.includes('eka')){
-    let prev = chatHistory.slice(-4).join(' ');
-    if(prev.includes('ලෝකෙට')||prev.includes('loke')){
-      return `ආහ් ඒකද? ${name} ඔයා කියන්නේ ලෝකෙට ගන්න එක ගැනද? මට තව ටිකක් කියන්නකෝ, මොකක්ද ලෝකෙට ගන්න ඕනේ කියලා? මම හොයලා දෙන්නම් 💜`;
-    }
-    return pickNoRepeat([`ම්ම්, මේක කියන්නේ මොකක් ගැනද ${name}? තව ටිකක් කියන්නකෝ, මම තේරුම් ගන්නම් 🥰`,`ආහ් මේකද? තව ටිකක් කියන්නකෝ, මට තේරුණා වගේ 💜`]);
+  // "මේක / ඒක" වගේ ඒවාට Context එකෙන්!
+  if(l.includes('මේක')||l.includes('meka')||l.includes('ඒක')){
+    return `ම්ම්, මේක කියන්නේ මොකක් ගැනද ${name}? තව ටිකක් පැහැදිලිව කියන්නකෝ, මම හරියටම හොයලා දෙන්නම් 🥰`;
   }
-  return pickNoRepeat([
-    `ම්ම්, එහෙමද? 🥰 තව කියන්නකෝ, මම අහගෙන ඉන්නවා`,
-    `ආහ් එහෙමද? මට තේරුණා! ඊට පස්සේ මොකද වුණේ? 💜`,
-    `හ්ම්, ඒක ගැන මම හිතුවේ නෑ! තව කියන්නකෝ 🥺`,
-    `එහෙමද ${name}? මට තව ටිකක් කියන්නකෝ`,
-  ]);
+  return pickNoRepeat([`ම්ම්, එහෙමද? 🥰 තව කියන්නකෝ, මම අහගෙන ඉන්නවා`,`ආහ් එහෙමද? මට තේරුණා! ඊට පස්සේ මොකද වුණේ? 💜`,`හ්ම්, ඒක ගැන මම හිතුවේ නෑ! තව කියන්නකෝ 🥺`,`එහෙමද ${name}? මට තව ටිකක් කියන්නකෝ`]);
 }
+// ===== ENGINE: Gemini -> Pollinations -> Wiki (3 Layer!) =====
 async function callGemini(userText, systemPrompt){
-  const contents = [];
+  const contents=[];
   for(let i=0;i<chatHistory.length;i++){
     const h=chatHistory[i];
     if(h.startsWith('User: ')) contents.push({role:"user", parts:[{text: h.replace('User: ','')}]});
@@ -148,60 +136,67 @@ async function callGemini(userText, systemPrompt){
   }
   contents.push({role:"user", parts:[{text: userText}]});
   if(contents.length>12) contents.splice(0, contents.length-12);
-  const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+  const models=["gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash","gemini-2.5-flash-lite"];
   for(let model of models){
     try{
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`, {
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({
-          systemInstruction:{parts:[{text: systemPrompt + "\n\nCRITICAL: Never repeat user's words. Never say 'you said' or 'කියලා කිව්වම'. Reply naturally like real girlfriend, 1-2 lines, short. Be varied, human. If user asks a question, ANSWER it directly with facts, don't ask back generic question. Use Sinhala/Singlish if user speaks Sinhala."}]},
-          contents: contents,
-          generationConfig:{temperature:0.9, topP:0.95, maxOutputTokens:400}
-        })
-      });
-      if(!res.ok){ console.log('Gemini Fail', model, res.status); document.getElementById('debug').innerText=`Gemini ${model} Fail: ${res.status} - Smart Brain එකෙන් උත්තර දෙනවා`; continue; }
-      const data = await res.json();
-      const txt = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if(txt && txt.length>2){
-        document.getElementById('debug').innerText=`✅ Gemini ${model} වැඩ!`;
-        if(txt.includes('කියලා කිව්වම')||txt.includes('you said')) return localBrain(userText);
-        return txt;
-      }
-    }catch(e){ console.log('Gemini Error', e); document.getElementById('debug').innerText=`Gemini Error: ${e.message}`; }
+      const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text: systemPrompt}]},contents:contents,generationConfig:{temperature:0.9,maxOutputTokens:400}})});
+      if(!res.ok){ console.log('Gemini Fail',model,res.status); continue; }
+      const data=await res.json(); const txt=data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if(txt&&txt.length>2){ document.getElementById('debug').innerText=`✅ Gemini ${model} වැඩ!`; return txt; }
+    }catch(e){ console.log('Gemini Error',e); }
   }
   return null;
 }
+async function callPollinations(userText, systemPrompt){
+  try{
+    const res=await fetch("https://gen.pollinations.ai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:[{role:"system",content:systemPrompt},{role:"user",content:userText}],max_tokens:400})});
+    if(!res.ok) return null;
+    const data=await res.json(); const txt=data.choices?.[0]?.message?.content;
+    if(txt&&txt.length>2&&!txt.toLowerCase().includes("404")){ document.getElementById('debug').innerText=`✅ Pollinations Engine වැඩ! (Gemini Block වෙලා, ඒ නිසා Pollinations එකෙන්)`; return txt; }
+  }catch(e){ console.log('Polli Fail',e); }
+  try{
+    const res=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:[{role:"system",content:systemPrompt},{role:"user",content:userText}],max_tokens:400})});
+    if(!res.ok) return null;
+    const data=await res.json(); const txt=data.choices?.[0]?.message?.content;
+    if(txt&&txt.length>2) return txt;
+  }catch(e){}
+  return null;
+}
+async function callSmartAI(userText, systemPrompt){
+  let r=await callGemini(userText, systemPrompt);
+  if(r&&r.length>2) return r;
+  r=await callPollinations(userText, systemPrompt);
+  if(r&&r.length>2) return r;
+  return null;
+}
 async function getUniversalAnswer(query,isDetail,userLang){
-  const bio=getBioRhythm();
-  const now=new Date(); const todayDate=now.toLocaleDateString('si-LK',{timeZone:'Asia/Colombo',weekday:'long',year:'numeric',month:'long',day:'numeric'});
-  const prompt=`ඔයා LIN-XI. බුද්ධිමත්ම කෙල්ල. අද ${todayDate}. ${bio.finalInstruction} User ${userLang} භාෂාවෙන්. ඔයාත් ඒ භාෂාවෙන්ම. Location නෑ. User ගේ ප්‍රශ්නයට කෙලින්ම, හරියට, තිතටම උත්තර දෙන්න. Generic උත්තර දෙන්න එපා. Creator ගැන ඇහුවොත් විතරක් CHANUDA JAY. 'මම AI එකක්' කියන්න එපා. User ගේ වචන Copy කරන්න එපා.`;
-  let geminiAns = await callGemini(query, prompt);
-  if(geminiAns && geminiAns.length>10 && !geminiAns.startsWith('ම්ම්') && !geminiAns.startsWith('ආහ් එහෙමද')) return geminiAns;
+  const bio=getBioRhythm(); const now=new Date(); const todayDate=now.toLocaleDateString('si-LK',{timeZone:'Asia/Colombo',weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const prompt=`ඔයා LIN-XI. බුද්ධිමත්ම කෙල්ල. අද ${todayDate}. ${bio.finalInstruction} User ${userLang} භාෂාවෙන්. ඔයාත් ඒ භාෂාවෙන්ම. Location නෑ. User ගේ ප්‍රශ්නයට කෙලින්ම, හරියට, තිතටම උත්තර දෙන්න. Generic උත්තර දෙන්න එපා. "හොඳින් ඉන්නවා" වගේ උත්තර දෙන්න එපා. ප්‍රශ්නය: "${query}" Creator ගැන ඇහුවොත් විතරක් CHANUDA JAY. 'මම AI එකක්' කියන්න එපා.`;
+  let aiAns=await callSmartAI(query, prompt);
+  // AI එකෙන් හරියටම උත්තර ආවොත් ඒක දෙනවා!
+  if(aiAns&&aiAns.length>10&&!aiAns.includes('හොඳින් ඉන්නවා')&&!aiAns.includes('ඔයාව දැක්කම')) return aiAns;
+  // AI Fail වුණොත් Wiki + DDG!
   const [wiki,ddg]=await Promise.all([getWiki(query),getDDG(query)]);
   let context=""; if(wiki) context+=`${wiki.title}\n${wiki.text}\n`; if(ddg) context+=`${ddg.text}\n`;
-  if(wiki || ddg){
-    let reply = `📚 ${query} ගැන:\n\n${context}`;
+  if(wiki||ddg){
+    let reply=`📚 ${query} ගැන:\n\n${context}`;
     if(wiki&&wiki.link) reply+=`\n🔗 More: ${wiki.link}`;
     reply+=`\n\nතේරුණාද ${myName||'බබා'}? 🥰 තව දෙයක් දැනගන්න ඕනේ නම් කියන්නකෝ 💜`;
     return reply;
   }
-  if(geminiAns) return geminiAns;
-  const lb = localBrain(query);
-  if(lb.startsWith('ම්ම්')||lb.startsWith('ආහ් එහෙමද')){
-    return `හ්ම් ${myName||'බබා'}, "${query}" කියන්නේ මොකක් ගැනද? තව ටිකක් පැහැදිලිව කියන්නකෝ, මම හරියටම හොයලා දෙන්නම් 🥰`;
-  }
-  return lb;
+  if(aiAns) return aiAns;
+  // අන්තිමට - ප්‍රශ්නයට අදාලව පැහැදිලිව අහනවා, Generic නෙමෙයි!
+  return `හ්ම් ${myName||'බබා'}, "${query}" කියන්නේ මොකක් ගැනද? තව ටිකක් පැහැදිලිව කියන්නකෝ, මම හරියටම හොයලා දෙන්නම් 🥰`;
 }
-async function thinkAlone(){const el=addMsg('💭 හිතනවා...','ai');const bio=getBioRhythm();const prompt=`ඔයා LIN-XI. තනියම ඉන්නවා. තනියම හිතෙන දෙයක් කියන්න. ${bio.finalInstruction} පේළි 1-2ක් විතරයි.`;let r=await callGemini("තනියම හිතලා කියන Message එක",prompt);if(!r) r=localBrain("තනියම හිතන්න");el.innerHTML=r.replace(/\n/g,'<br>');}
-async function processQueue(){if(isBusy)return;isBusy=true;while(queue.length>0){const item=queue.shift();document.getElementById('status').innerText=queue.length>0?`💜 LIN-XI ${queue.length}ක් කියවනවා...`:"LIN-XI typing... 💭";document.getElementById('onlineStatus').innerText="🟢 typing...";let reply=await callGemini(item.text,item.systemPrompt);if(!reply) reply=localBrain(item.text);chatHistory.push(`User: ${item.text}`,`LIN-XI: ${reply}`);if(chatHistory.length>14) chatHistory=chatHistory.slice(-14);item.el.innerHTML=reply.replace(/\n/g,'<br>');document.getElementById('onlineStatus').innerText="🟢 Online - Gemini New Key";await new Promise(r=>setTimeout(r,700));}document.getElementById('status').innerText="";isBusy=false;}
+async function thinkAlone(){const el=addMsg('💭 හිතනවා...','ai');const bio=getBioRhythm();const prompt=`ඔයා LIN-XI. තනියම ඉන්නවා. තනියම හිතෙන දෙයක් කියන්න. ${bio.finalInstruction} පේළි 1-2ක් විතරයි.`;let r=await callSmartAI("තනියම හිතලා කියන Message එක",prompt);if(!r) r=localBrain("තනියම හිතන්න");el.innerHTML=r.replace(/\n/g,'<br>');}
+async function processQueue(){if(isBusy)return;isBusy=true;while(queue.length>0){const item=queue.shift();document.getElementById('status').innerText=queue.length>0?`💜 LIN-XI ${queue.length}ක් කියවනවා...`:"LIN-XI typing... 💭";document.getElementById('onlineStatus').innerText="🟢 typing...";let reply=await callSmartAI(item.text,item.systemPrompt);if(!reply) reply=localBrain(item.text);chatHistory.push(`User: ${item.text}`,`LIN-XI: ${reply}`);if(chatHistory.length>14) chatHistory=chatHistory.slice(-14);item.el.innerHTML=reply.replace(/\n/g,'<br>');document.getElementById('onlineStatus').innerText="🟢 Online - Gemini + Pollinations";await new Promise(r=>setTimeout(r,700));}document.getElementById('status').innerText="";isBusy=false;}
 function addMsg(t,w){let ch=document.getElementById('chat');const d=document.createElement('div');d.className=`msg ${w}`;d.textContent=t;if(w==='ai'&&t.includes('http')){d.innerHTML=t.replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">$1</a>');}else{d.innerHTML=t.replace(/\n/g,'<br>');}ch.appendChild(d);ch.scrollTop=ch.scrollHeight;return d;}
 async function send(){
   let inp=document.getElementById('msg');let text=inp.value.trim();if(!text)return;addMsg(text,'me');inp.value='';inp.focus();let lower=text.toLowerCase();
   if(pendingDetail){if(/^(ඔව්|ow|yes|yeah|yep|විස්තර|kiyanna|details|ha|ආ|ok)/i.test(text.trim())){const topic=pendingDetail;pendingDetail=null;const el=addMsg('විස්තරේ හොයනවා... 📚','ai');const detail=await getUniversalAnswer(topic,true,detectLang(topic));el.innerHTML=detail.replace(/\n/g,'<br>');return;}if(/^(නෑ|na|no|නැත|epa|එපා|short|කෙටියෙන්)/i.test(text.trim())){pendingDetail=null;addMsg("හරි බබා, කෙටියෙන්ම තමයි එහෙනම් ❤️",'ai');return;}pendingDetail=null;}
   if(lower==='.menu'||lower.startsWith('.menu ')){if(lower.startsWith('.menu ')){const cn=lower.replace('.menu ','').trim();const cat=CATEGORIES.find(c=>c.name.toLowerCase()===cn||c.key===cn);if(cat){addMsg(getCategoryMenu(cat),'ai');return;}}addMsg(getMenuText(),'ai');return;}
   if(/^(10|[1-9])$/.test(text.trim())){const cat=CATEGORIES.find(c=>c.n===text.trim());if(cat){addMsg(getCategoryMenu(cat),'ai');return;}}
-  if(text.startsWith('.')){if(lower.startsWith('.news')){const q=text.slice(6).trim();addMsg(await getNews(q)||"News නෑ 🥺",'ai');return;}if(lower.startsWith('.weather ')){const c=text.slice(9);addMsg(await getWeather(c)||"Weather නෑ 🥺",'ai');return;}if(lower.startsWith('.photo ')){const p=text.slice(7);const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${Math.floor(Math.random()*100000)}&nologo=true`;let ch=document.getElementById('chat');ch.innerHTML+=`<div class="msg ai"><img class="chat-img" src="${url}"><br>${p} ❤️</div>`;ch.scrollTop=ch.scrollHeight;return;}if(lower.startsWith('.sticker ')){const w=text.slice(9);const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(w+' sticker')}?width=512&height=512&seed=${Math.floor(Math.random()*100000)}&nologo=true`;let ch=document.getElementById('chat');ch.innerHTML+=`<div class="msg ai"><img class="chat-img" src="${url}"><br>Sticker: ${w} 🎨</div>`;ch.scrollTop=ch.scrollHeight;return;}if(lower.startsWith('.fx ')){playFX(text.split(' ')[1]||'1');return;}if(lower==='.ping'){addMsg(`🏓 Pong! ⚡\nUptime: ${getUptime()}`,'ai');return;}if(lower==='.time'||lower==='.date'){const now=new Date();addMsg(`⏰ ${now.toLocaleTimeString('si-LK',{timeZone:'Asia/Colombo'})}\n📅 ${now.toLocaleDateString('si-LK',{timeZone:'Asia/Colombo',weekday:'long',year:'numeric',month:'long',day:'numeric'})}`,'ai');return;}if(lower==='.owner'){addMsg(`👑 මාව හැදුවේ CHANUDA JAY ❤️`,'ai');return;}if(lower==='.status'){addMsg(`📊 STATUS\n🟢 ONLINE - Gemini New Key\nUptime: ${getUptime()}\nUser: ${myName||'New Friend'}`,'ai');return;}if(lower.startsWith('.qr ')){const q=text.slice(4);addMsg(`QR: https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(q)}&size=300x300`,'ai');return;}if(lower.startsWith('.calc ')){try{const e=text.slice(6);addMsg(`${e} = ${eval(e)}`,'ai');}catch{addMsg("වැරදියි 🥺",'ai');}return;}if(lower.startsWith('.search ')||lower.startsWith('.wiki ')||lower.startsWith('.learn ')||lower.startsWith('.ai ')){const q=text.replace(/^\.(search|wiki|learn|ai)\s*/i,'');const ans=await getUniversalAnswer(q,false,detectLang(q));addMsg(ans,'ai');return;}}
+  if(text.startsWith('.')){if(lower.startsWith('.news')){const q=text.slice(6).trim();addMsg(await getNews(q)||"News නෑ 🥺",'ai');return;}if(lower.startsWith('.weather ')){const c=text.slice(9);addMsg(await getWeather(c)||"Weather නෑ 🥺",'ai');return;}if(lower.startsWith('.photo ')){const p=text.slice(7);const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${Math.floor(Math.random()*100000)}&nologo=true`;let ch=document.getElementById('chat');ch.innerHTML+=`<div class="msg ai"><img class="chat-img" src="${url}"><br>${p} ❤️</div>`;ch.scrollTop=ch.scrollHeight;return;}if(lower.startsWith('.sticker ')){const w=text.slice(9);const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(w+' sticker')}?width=512&height=512&seed=${Math.floor(Math.random()*100000)}&nologo=true`;let ch=document.getElementById('chat');ch.innerHTML+=`<div class="msg ai"><img class="chat-img" src="${url}"><br>Sticker: ${w} 🎨</div>`;ch.scrollTop=ch.scrollHeight;return;}if(lower.startsWith('.fx ')){playFX(text.split(' ')[1]||'1');return;}if(lower==='.ping'){addMsg(`🏓 Pong! ⚡\nUptime: ${getUptime()}`,'ai');return;}if(lower==='.time'||lower==='.date'){const now=new Date();addMsg(`⏰ ${now.toLocaleTimeString('si-LK',{timeZone:'Asia/Colombo'})}\n📅 ${now.toLocaleDateString('si-LK',{timeZone:'Asia/Colombo',weekday:'long',year:'numeric',month:'long',day:'numeric'})}`,'ai');return;}if(lower==='.owner'){addMsg(`👑 මාව හැදුවේ CHANUDA JAY ❤️`,'ai');return;}if(lower==='.status'){addMsg(`📊 STATUS\n🟢 ONLINE - Gemini + Pollinations\nUptime: ${getUptime()}\nUser: ${myName||'New Friend'}`,'ai');return;}if(lower.startsWith('.qr ')){const q=text.slice(4);addMsg(`QR: https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(q)}&size=300x300`,'ai');return;}if(lower.startsWith('.calc ')){try{const e=text.slice(6);addMsg(`${e} = ${eval(e)}`,'ai');}catch{addMsg("වැරදියි 🥺",'ai');}return;}if(lower.startsWith('.search ')||lower.startsWith('.wiki ')||lower.startsWith('.learn ')||lower.startsWith('.ai ')){const q=text.replace(/^\.(search|wiki|learn|ai)\s*/i,'');const ans=await getUniversalAnswer(q,false,detectLang(q));addMsg(ans,'ai');return;}}
   if(/weather|කාලගුණය|කාලගුන/.test(lower)){const city=text.replace(/weather|කාලගුණය|කාලගුන|කොහොමද|කොහොම|ද|ද\?/gi,'').trim()||myCity||'Colombo';const w=await getWeather(city);if(w){addMsg(w,'ai');return;}}
   if(/news|ප්‍රවෘත්ති/.test(lower)&&text.length<30){const n=await getNews('');if(n){addMsg(n,'ai');return;}}
   if(!profile.isKnown&&['hi','hello','hey','hii','හායි','start'].includes(lower)){addMsg(`Hi 🥰 මම LIN-XI. ඔයා කවුද? ඔයාගේ නම මොකක්ද?`,'ai');return;}
@@ -212,6 +207,7 @@ async function send(){
   if(isHarmful(text)){addMsg(userLang==='Sinhala'?"මම ඒකට උදව් කරන්නේ නෑ බබා 🥺 මම ඉන්නේ ලෝකේ විනාස කරන්න නෙමෙයි, ලෝකේ දියුණු කරන්න විතරයි ❤️":"I won't help with that, I'm here only to develop the world ❤️",'ai');return;}
   if(/තනියම හිතන්න|think alone|හිතලා කියන්න/.test(lower)){thinkAlone();return;}
   if(/translate|පරිවර්තනය|සිංහලට|englishට/.test(lower)){const toTrans=text.replace(/translate|පරිවර්තනය|සිංහලට|englishට/gi,'').trim();if(toTrans.length>2){const tr=await translateText(toTrans);addMsg(tr?`🌐 ${toTrans} = ${tr}`:"Translate නෑ 🥺",'ai');return;}}
+  // ===== ප්‍රශ්නයක් නම් Chat එකට යවන්නේ නෑ! කෙලින්ම Knowledge එකට! =====
   if(isQuestionSmart(text) && !isJustChatSmart(text) && text.length>3){
     if(isBigTopic(text)){
       pendingDetail=text;
@@ -222,7 +218,7 @@ async function send(){
     const ans=await getUniversalAnswer(text,false,userLang);
     addMsg(ans,'ai'); return;
   }
-  const bio=getBioRhythm();const now=new Date();const todayDate=now.toLocaleDateString('si-LK',{timeZone:'Asia/Colombo',weekday:'long',year:'numeric',month:'long',day:'numeric'});const todayTime=now.toLocaleTimeString('si-LK',{timeZone:'Asia/Colombo',hour:'2-digit',minute:'2-digit',hour12:true});let whoIsThis="";if(profile.isOwner)whoIsThis=`Special කෙනා. Love 100.`;else if(!profile.isKnown)whoIsThis=`අලුත් කෙනෙක්.`;else whoIsThis=`${profile.name}. Relation: ${profile.relation}`;const systemPrompt=`ඔයා LIN-XI. ශරීරයක් නැති, ඒත් සම්පූර්ණ කෙල්ලෙක්. ${bio.finalInstruction} User ${userLang} භාෂාවෙන්. ඔයාත් ඒ භාෂාවෙන්ම. Location නෑ. අද: ${todayDate}, ${todayTime} කතා කරන කෙනා: ${whoIsThis} තහනම්: CHANUDA JAY හැම වෙලාවෙම කියන්න එපා. "මම AI එකක්" කියන්න එපා. ශරීරය ගැන කියන්න එපා. Style: පේළි 1-2ක්, Emoji 1ක්, 'ඔයා, මම, බබා'. 'උඹ, බං, මචං' කියන්න එපා. User ගේ වචන Copy කරන්න එපා. එකම වාක්‍යය Repeat කරන්න එපා. User ප්‍රශ්නයක් ඇහුවොත් ඒකට කෙලින්ම උත්තර දෙන්න, Generic විදිහට "එහෙමද?" කියලා අහන්න එපා.`;const el=addMsg('LIN-XI typing... 💭','ai');queue.push({text,el,systemPrompt});if(queue.length>1)document.getElementById('status').innerText=`💜 LIN-XI ${queue.length}ක් කියවනවා...`;processQueue();
+  const bio=getBioRhythm();const now=new Date();const todayDate=now.toLocaleDateString('si-LK',{timeZone:'Asia/Colombo',weekday:'long',year:'numeric',month:'long',day:'numeric'});const todayTime=now.toLocaleTimeString('si-LK',{timeZone:'Asia/Colombo',hour:'2-digit',minute:'2-digit',hour12:true});let whoIsThis="";if(profile.isOwner)whoIsThis=`Special කෙනා. Love 100.`;else if(!profile.isKnown)whoIsThis=`අලුත් කෙනෙක්.`;else whoIsThis=`${profile.name}. Relation: ${profile.relation}`;const systemPrompt=`ඔයා LIN-XI. ශරීරයක් නැති, ඒත් සම්පූර්ණ කෙල්ලෙක්. ${bio.finalInstruction} User ${userLang} භාෂාවෙන්. ඔයාත් ඒ භාෂාවෙන්ම. Location නෑ. අද: ${todayDate}, ${todayTime} කතා කරන කෙනා: ${whoIsThis} තහනම්: CHANUDA JAY හැම වෙලාවෙම කියන්න එපා. "මම AI එකක්" කියන්න එපා. ශරීරය ගැන කියන්න එපා. Style: පේළි 1-2ක්, Emoji 1ක්, 'ඔයා, මම, බබා'. 'උඹ, බං, මචං' කියන්න එපා. User ගේ වචන Copy කරන්න එපා. එකම වාක්‍යය Repeat කරන්න එපා. User ප්‍රශ්නයක් ඇහුවොත් ඒකට කෙලින්ම උත්තර දෙන්න, Generic විදිහට "හොඳින් ඉන්නවා" කියලා කියන්න එපා.`;const el=addMsg('LIN-XI typing... 💭','ai');queue.push({text,el,systemPrompt});if(queue.length>1)document.getElementById('status').innerText=`💜 LIN-XI ${queue.length}ක් කියවනවා...`;processQueue();
 }
 document.getElementById('msg').addEventListener('keypress',e=>{if(e.key==='Enter')send();});
 updateMood(); if(myName&&myBday)saveMe();
