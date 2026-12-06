@@ -28,9 +28,8 @@ img.chat-img{max-width:100%;border-radius:14px}
 <div class="sub" id="moodLine">🌸 Loading...</div>
 <div class="card"><h3>🌸 ඔයා ගැන</h3><input id="myName" placeholder="ඔයාගේ නම?"><input type="date" id="bday"><button onclick="saveMe()">Save 💜</button><div id="bio"></div></div>
 <div class="card"><h3>✨ මොනවද කරන්නේ?</h3><span class="pill" onclick="quickMenu('news')">📰 News</span><span class="pill" onclick="quickMenu('weather')">🌦️ Weather</span><span class="pill" onclick="quickMenu('photo')">🎨 Photo</span><span class="pill" onclick="quickMenu('translate')">🌐 Translate</span><span class="pill" onclick="thinkAlone()">💭 තනියම හිතන්න</span><div id="toolArea"></div></div>
-<div class="card"><h3>💬 LIN-XI එක්ක කතා කරමු</h3><div id="chat"><div class="msg ai">Hi බබා 🥰 මම LIN-XI. දිගටම කතා කරමු, නවත්තන්නේ නැතුව! 💜</div></div><input id="msg" placeholder="ආදරෙන් Type කරන්න... දිගටම යවන්න!"><button onclick="send()">Send 💜</button><div id="queueInfo"></div><p class="small">💡 Unlimited ඕනේ නම්: enter.pollinations.ai -> Free Key එකක් අරන් පහළ POLLINATIONS_KEY එකට දාන්න.</p></div>
+<div class="card"><h3>💬 LIN-XI එක්ක කතා කරමු</h3><div id="chat"><div class="msg ai">Hi බබා 🥰 මම LIN-XI. දිගටම කතා කරමු, නවත්තන්නේ නැතුව! 💜</div></div><input id="msg" placeholder="ආදරෙන් Type කරන්න... දිගටම යවන්න!"><button onclick="send()">Send 💜</button><div id="queueInfo"></div></div>
 <script>
-// ⚡ Unlimited Key එක මෙතනට දාන්න - enter.pollinations.ai -> Create API Key
 const POLLINATIONS_KEY = "sk_Cl4HGhAFY7yYAAQeUCq4dqbzv3t81o9g";
 let myName=localStorage.getItem('linxi_name')||'', myBday=localStorage.getItem('linxi_bday')||'';
 if(myName) document.getElementById('myName').value=myName;
@@ -38,10 +37,10 @@ if(myBday) document.getElementById('bday').value=myBday;
 function gentlePercent(s){return Math.round(((s+1)/2)*100);}
 function getBio(){
   const now=new Date(), hour=now.getHours();
-  let dayPhase="Morning Fresh ☀️", dayMood="Fresh", energy=85, talk="Gentle විදිහට කතා කරන්න.";
-  if(hour>=12&&hour<14){dayPhase="Midday Soft 🍱";dayMood="ටිකක් මහන්සියි";energy=60;talk="Gentle විදිහට 'කෑවද බබා?' කියලා අහන්න.";}
-  else if(hour>=18&&hour<21){dayPhase="Evening Caring 🌇";dayMood="Caring";energy=65;talk="Caring, Gentle විදිහට කතා කරන්න.";}
-  else if(hour>=21){dayPhase="Night Soft 🌙";dayMood="Sleepy, ආදරේ වැඩියි";energy=50;talk="Soft, Gentle විදිහට ආදරෙන් කතා කරන්න.";}
+  let dayPhase="Morning Fresh ☀️", dayMood="Fresh", energy=85;
+  if(hour>=12&&hour<14){dayPhase="Midday Soft 🍱";dayMood="ටිකක් මහන්සියි";energy=60;}
+  else if(hour>=18&&hour<21){dayPhase="Evening Caring 🌇";dayMood="Caring";energy=65;}
+  else if(hour>=21){dayPhase="Night Soft 🌙";dayMood="Sleepy, ආදරේ වැඩියි";energy=50;}
   let cycleStart=localStorage.getItem('linxi_cycle')||Date.now(); if(!localStorage.getItem('linxi_cycle')) localStorage.setItem('linxi_cycle',cycleStart);
   const dayInCycle=Math.floor((Date.now()-parseInt(cycleStart))/(24*60*60*1000))%28+1;
   let cyclePhase="Fresh Days 🌸", cycleMood="Happy";
@@ -69,36 +68,23 @@ async function doWeather(){ const c=document.getElementById('toolInput').value||
 async function doNews(){ const q=document.getElementById('toolInput').value||''; addMsg(await getNews(q),'ai'); }
 async function doPhoto(){ const p=document.getElementById('toolInput').value||'cute cat'; const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${Math.floor(Math.random()*100000)}&nologo=true`; let ch=document.getElementById('chat'); ch.innerHTML+=`<div class="msg ai"><img class="chat-img" src="${url}"><br>${p} 💜</div>`; }
 async function doTranslate(){ const t=document.getElementById('toolInput').value; const tr=await translateText(t); addMsg(tr?`🌐 ${t} = ${tr}`:"Translate නෑ 🥺",'ai'); }
-
-// ===== CONTINUOUS CHAT - QUEUE SYSTEM =====
 let msgQueue = [];
 let isProcessing = false;
 let lastCallTime = 0;
 async function callAI(prompt){
-  // Key එක තියෙනවා නම් Limit නෑ, නැත්තන් 45 sec gap එකෙන් Rotate කරනවා
-  if(!POLLINATIONS_KEY){
-    const now = Date.now();
-    const wait = 46000 - (now - lastCallTime);
-    if(wait > 0) await new Promise(r=>setTimeout(r, wait));
-  }
   lastCallTime = Date.now();
-  // 3 Models Rotate කරනවා - එකක් Limit වුණත් අනිත් එකෙන් යනවා
   const models = ["openai", "openai-fast", "mistral"];
   for(let m of models){
     try{
-      let headers = {"Content-Type":"application/json"};
-      if(POLLINATIONS_KEY) headers["Authorization"] = "Bearer " + POLLINATIONS_KEY;
+      let headers = {"Content-Type":"application/json", "Authorization":"Bearer " + POLLINATIONS_KEY};
       const res = await fetch("https://text.pollinations.ai/openai", {method:"POST", headers, body: JSON.stringify({model:m, messages:[{role:"system", content:"You are LIN-XI, gentle, soft, caring girl. Reply in same language as user, call user baba. Never say uba/bang/machan. Never say you are AI."},{role:"user", content:prompt}]})});
       const data = await res.json();
       const txt = data.choices?.[0]?.message?.content;
       if(txt && txt.length > 3 && !txt.includes("Free limit")) return txt;
     }catch(e){}
   }
-  // Fallback - Simple GET
   try{
-    let headers = {};
-    if(POLLINATIONS_KEY) headers["Authorization"] = "Bearer " + POLLINATIONS_KEY;
-    const res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt), {headers});
+    const res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt), {headers:{"Authorization":"Bearer " + POLLINATIONS_KEY}});
     const txt = await res.text();
     if(txt && !txt.includes("Free limit") && txt.length > 3) return txt;
   }catch(e){}
@@ -117,9 +103,9 @@ async function processQueue(){
   isProcessing = false;
 }
 async function thinkAlone(){
-  addMsg('💭 හිතනවා...','ai');
+  const el = addMsg('💭 හිතනවා...','ai');
   const b=getBio();
-  msgQueue.push({prompt:`${b.final} User ${myName||'friend'} - gentle thought 1-2 lines`, element: document.getElementById('chat').lastElementChild});
+  msgQueue.push({prompt:`${b.final} User ${myName||'friend'} - gentle thought 1-2 lines`, element: el});
   processQueue();
 }
 function addMsg(t,w){
@@ -132,14 +118,12 @@ async function send(){
   let inp=document.getElementById('msg'); let text=inp.value.trim(); if(!text) return;
   addMsg(text,'me'); inp.value=''; inp.focus();
   let low=text.toLowerCase();
-  // Tools - මේවා Instant, Queue නෑ!
   if(low.startsWith('weather')){ const c=text.replace(/weather/i,'').trim()||'Colombo'; addMsg(await getWeather(c)||"Weather නෑ 🥺",'ai'); return; }
   if(low.startsWith('news')){ addMsg(await getNews(text.replace(/news/i,'').trim()),'ai'); return; }
   if(low.startsWith('photo')){ const p=text.replace(/photo/i,'').trim()||'cute cat'; const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${Math.floor(Math.random()*100000)}&nologo=true`; let ch=document.getElementById('chat'); ch.innerHTML+=`<div class="msg ai"><img class="chat-img" src="${url}"><br>${p} 💜</div>`; return; }
   if(low.startsWith('translate')){ const t=text.replace(/translate/i,'').trim(); const tr=await translateText(t); addMsg(tr?`🌐 ${t} = ${tr}`:"Translate නෑ 🥺",'ai'); return; }
   if(/කොහෙද ඉන්නේ/.test(low)){ addMsg("මට Location එකක් නෑ බබා, මම ඔයා ලඟම ඉන්නවා ❤️",'ai'); return; }
   if(/කවුද හැදුව/.test(low)){ addMsg("මාව හැදුවේ CHANUDA JAY 💜",'ai'); return; }
-  // Normal Chat - Queue එකට දානවා, උඹට දිගටම Type කරන්න පුළුවන්!
   const el = addMsg('LIN-XI හිතනවා... 💭','ai');
   const b=getBio();
   msgQueue.push({prompt:`${b.final} User: ${myName||'new friend'}. User: ${text}`, element: el});
