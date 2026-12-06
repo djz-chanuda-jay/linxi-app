@@ -20,10 +20,10 @@ button{background:#9333ea;color:white;font-weight:bold}
 <body>
 <h1>LIN-XI 💜</h1>
 <div class="box">
-<b>1. Gemini Key එක දාපන් (AQ... එක)</b>
-<input id="key" placeholder="AQ... Key එක මෙතන">
+<b>1. Gemini Key එක ✅</b>
+<input id="key" value="AQ.Ab8RN6ILKXqS94tV8yJo9SxqnhYhN3DUOTEInPpoR1URRV2L_A">
 <button onclick="saveKey()">Save Key</button>
-<p id="keyStatus" style="font-size:13px;color:#a3e635"></p>
+<p id="keyStatus" style="font-size:13px;color:#a3e635">✅ Key එක දාලා තියෙන්නේ!</p>
 </div>
 <div class="box">
 <b>2. Birthday</b>
@@ -38,14 +38,13 @@ button{background:#9333ea;color:white;font-weight:bold}
 <button onclick="send()">Send 🚀</button>
 </div>
 <script>
-let apiKey = localStorage.getItem('gemini_key')||'';
-if(apiKey){document.getElementById('key').value=apiKey;document.getElementById('keyStatus').innerText='✅ Key එක තියෙනවා';}
+let apiKey = "AQ.Ab8RN6ILKXqS94tV8yJo9SxqnhYhN3DUOTEInPpoR1URRV2L_A";
+localStorage.setItem('gemini_key', apiKey);
 function saveKey(){apiKey=document.getElementById('key').value.trim();localStorage.setItem('gemini_key',apiKey);document.getElementById('keyStatus').innerText='✅ Save වුණා!';}
 function calcBio(){let d=document.getElementById('bday').value;if(!d) return alert('Birthday දාපන්!');let birth=new Date(d);let now=new Date();let days=Math.floor((now-birth)/86400000);let p=Math.sin(2*Math.PI*days/23)*100;let e=Math.sin(2*Math.PI*days/28)*100;let i=Math.sin(2*Math.PI*days/33)*100;document.getElementById('bio').innerHTML=`දවස් ${days}<br>💪 ${p.toFixed(0)}% ❤️ ${e.toFixed(0)}% 🧠 ${i.toFixed(0)}%`;}
 async function send(){
   let inp=document.getElementById('msg');let text=inp.value.trim();if(!text) return;
-  let k=document.getElementById('key').value.trim();if(!k) return alert('Key එක දාපන්!');
-  apiKey=k;localStorage.setItem('gemini_key',k);
+  let k=document.getElementById('key').value.trim();
   let chat=document.getElementById('chat');chat.innerHTML+=`<div class="msg me">${text}</div>`;inp.value='';chat.scrollTop=chat.scrollHeight;
   let load=document.createElement('div');load.className='msg ai';load.innerText='LIN-XI හිතනවා... 💭';chat.appendChild(load);
   try{
