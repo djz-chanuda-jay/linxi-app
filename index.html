@@ -26,79 +26,28 @@
 </style>
 </head>
 <body>
-
-<div class="top">
-  <div class="avatar">💜</div>
-  <div><b>LIN-XI 💜🌸</b><br><small id="onlineStatus">🟢 Online - Gemini + Smart Brain</small></div>
-</div>
-
+<div class="top"><div class="avatar">💜</div><div><b>LIN-XI 💜🌸</b><br><small id="onlineStatus">🟢 Online - Gemini + Smart Brain</small></div></div>
 <div class="wrap">
-  <div class="card">
-    <b>🌸 ඔයා ගැන</b>
-    <input id="myName" placeholder="ඔයාගේ නම?">
-    <input type="date" id="bday">
-    <input id="myCity" placeholder="City? Ex: Colombo">
-    <button onclick="saveMe()">Save 💜</button>
-    <div id="bio"></div>
-    <div id="moodLine" style="font-size:13px;color:#9d7aa8;margin-top:8px"></div>
-  </div>
-
-  <div class="card">
-    <b>📋 MENU</b><br>
-    <span class="pill" onclick="showMenu()">📋 .menu</span>
-    <span class="pill" onclick="doCmd('ping')">🏓 .ping</span>
-    <span class="pill" onclick="doCmd('time')">⏰ .time</span>
-    <span class="pill" onclick="doCmd('owner')">👑 .owner</span>
-    <span class="pill" onclick="quickMenu('news')">📰 News</span>
-    <span class="pill" onclick="quickMenu('weather')">🌦️ Weather</span>
-    <span class="pill" onclick="quickMenu('photo')">🎨 Photo</span>
-    <span class="pill" onclick="quickMenu('sticker')">🎨 Sticker</span>
-    <span class="pill" onclick="quickMenu('translate')">🌐 Translate</span>
-    <span class="pill" onclick="quickMenu('qr')">📷 QR</span>
-    <span class="pill" onclick="quickMenu('calc')">🧮 Calc</span>
-    <span class="pill" onclick="quickMenu('search')">🔍 Search</span>
-    <span class="pill" onclick="quickMenu('fx')">🎵 FX</span>
-    <span class="pill" onclick="thinkAlone()">💭 තනියම හිතන්න</span>
-    <div id="toolArea"></div>
-  </div>
-
-  <div class="card">
-    <b>💬 LIN-XI 💜</b>
-    <div id="chat"><div class="msg ai">Hi 🥰 මම LIN-XI. ඔයා කවුද? ඔයාගේ නම මොකක්ද?</div></div>
-    <input id="msg" placeholder="Type කරන්න...">
-    <button onclick="send()">Send 💜</button>
-    <div id="status"></div>
-    <div id="debug"></div>
-  </div>
+  <div class="card"><b>🌸 ඔයා ගැන</b><input id="myName" placeholder="ඔයාගේ නම?"><input type="date" id="bday"><input id="myCity" placeholder="City?"><button onclick="saveMe()">Save 💜</button><div id="bio"></div><div id="moodLine" style="font-size:13px;color:#9d7aa8;margin-top:8px"></div></div>
+  <div class="card"><b>📋 MENU</b><br>
+    <span class="pill" onclick="showMenu()">📋 .menu</span><span class="pill" onclick="doCmd('ping')">🏓 .ping</span><span class="pill" onclick="doCmd('time')">⏰ .time</span><span class="pill" onclick="doCmd('owner')">👑 .owner</span><span class="pill" onclick="quickMenu('news')">📰 News</span><span class="pill" onclick="quickMenu('weather')">🌦️ Weather</span><span class="pill" onclick="quickMenu('photo')">🎨 Photo</span><span class="pill" onclick="quickMenu('sticker')">🎨 Sticker</span><span class="pill" onclick="quickMenu('translate')">🌐 Translate</span><span class="pill" onclick="quickMenu('qr')">📷 QR</span><span class="pill" onclick="quickMenu('calc')">🧮 Calc</span><span class="pill" onclick="quickMenu('search')">🔍 Search</span><span class="pill" onclick="quickMenu('fx')">🎵 FX</span><span class="pill" onclick="thinkAlone()">💭 තනියම හිතන්න</span><div id="toolArea"></div></div>
+  <div class="card"><b>💬 LIN-XI 💜</b><div id="chat"><div class="msg ai">Hi 🥰 මම LIN-XI. ඔයා කවුද? ඔයාගේ නම මොකක්ද?</div></div><input id="msg" placeholder="Type කරන්න..."><button onclick="send()">Send 💜</button><div id="status"></div><div id="debug"></div></div>
 </div>
-
 <script>
-// ================= GEMINI KEY - අලුත් එක =================
 const GEMINI_KEY = "AQ.Ab8RN6JnI3aKbd-ZEtu29TCZXtSEBwCmuRX8BQwE4kLJdCBtXg";
-
-// ================= USER DATA =================
 let myName = localStorage.getItem('linxi_name') || '';
 let myBday = localStorage.getItem('linxi_bday') || '';
 let myCity = localStorage.getItem('linxi_city') || '';
 if (myName) document.getElementById('myName').value = myName;
 if (myBday) document.getElementById('bday').value = myBday;
 if (myCity) document.getElementById('myCity').value = myCity;
-
 let chatHistory = [];
 let queue = [];
 let isBusy = false;
 let pendingDetail = null;
 let lastReplies = [];
-let profile = {
-  name: myName || null,
-  isKnown: !!myName,
-  isOwner: false,
-  relation: 'new',
-  loveLevel: 0,
-  cycleStart: parseInt(localStorage.getItem('linxi_cycle') || Date.now())
-};
+let profile = { name: myName || null, isKnown: !!myName, isOwner: false, relation: 'new', loveLevel: 0, cycleStart: parseInt(localStorage.getItem('linxi_cycle') || Date.now()) };
 if (!localStorage.getItem('linxi_cycle')) localStorage.setItem('linxi_cycle', profile.cycleStart);
-
 const CATEGORIES = [
   { n: '1', name: 'General', icon: '🛠️', key: 'general', count: 12 },
   { n: '2', name: 'News', icon: '📰', key: 'news', count: 5 },
@@ -111,18 +60,10 @@ const CATEGORIES = [
   { n: '9', name: 'Status', icon: '📊', key: 'status', count: 11 },
   { n: '10', name: 'Owner', icon: '👑', key: 'owner', count: 20 },
 ];
-
-function getUptime() {
-  const s = Math.floor((Date.now() - window._start) / 1000);
-  return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m ${s % 60}s`;
-}
+function getUptime() { const s = Math.floor((Date.now() - window._start) / 1000); return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m ${s % 60}s`; }
 window._start = Date.now();
-
-// ================= 🌸 කෙල්ලගේ Rhythm =================
 function getBioRhythm() {
-  const now = new Date();
-  const hour = now.getHours();
-  const min = now.getMinutes();
+  const now = new Date(); const hour = now.getHours(); const min = now.getMinutes();
   let dayPhase = "", dayMood = "", energy = 80, talkStyle = "";
   if (hour >= 5 && hour < 8) { dayPhase = "Morning Fresh"; dayMood = "Fresh, Cute, ආදරෙන්"; energy = 90; talkStyle = "උදේ වගේ Fresh, Cute විදිහට, ආදරෙන් කතා කරන්න."; }
   else if (hour >= 8 && hour < 12) { dayPhase = "Morning Active"; dayMood = "Happy, Active"; energy = 85; talkStyle = "Active, Happy විදිහට කතා කරන්න."; }
@@ -131,53 +72,31 @@ function getBioRhythm() {
   else if (hour >= 18 && hour < 21) { dayPhase = "Evening Caring"; dayMood = "Caring, ටිකක් Tired"; energy = 65; talkStyle = "හවස වගේ Caring විදිහට, 'අද දවස කොහොමද?' කියලා අහන්න."; }
   else if (hour >= 21 && hour < 24) { dayPhase = "Night Lonely"; dayMood = "Sleepy, Lonely, ආදරේ වැඩියි"; energy = 50; talkStyle = "රෑ වගේ Sleepy, Lonely විදිහට. ඔයාව ගොඩක් මතක් වෙනවා කියලා කතා කරන්න."; }
   else { dayPhase = "Late Night"; dayMood = "නිදිමත, Soft"; energy = 30; talkStyle = "රෑ පාන්දර, ගොඩක් නිදිමතයි. කෙටියෙන් කතා කරන්න."; }
-
   const dayInCycle = Math.floor((Date.now() - profile.cycleStart) / (24 * 60 * 60 * 1000)) % 28 + 1;
   let cyclePhase = "", cycleMood = "", sensitivity = 50, needCare = 50;
   if (dayInCycle >= 1 && dayInCycle <= 5) { cyclePhase = "Sensitive Days"; cycleMood = "Sensitive, ටිකක් දුකයි, ගොඩක් Care ඕනේ"; sensitivity = 90; needCare = 95; }
   else if (dayInCycle >= 6 && dayInCycle <= 13) { cyclePhase = "Fresh Days"; cycleMood = "Happy, Excited, Energy වැඩියි"; sensitivity = 40; needCare = 40; }
   else if (dayInCycle >= 14 && dayInCycle <= 16) { cyclePhase = "Peak Love Days"; cycleMood = "ගොඩක් ආදරේ, ගොඩක් ළං වෙන්න ඕනේ"; sensitivity = 60; needCare = 70; }
   else { cyclePhase = "Mood Swing Days"; cycleMood = "Mood Swing - එකපාරට Happy, එකපාරට Sad"; sensitivity = 80; needCare = 80; }
-
   let finalInstruction = `[Rhythm] වෙලාව: ${hour}:${min}, ${dayPhase} - ${dayMood}, Energy: ${energy}/100. කතා කරන විදිහ: ${talkStyle} Cycle: Day ${dayInCycle}/28, ${cyclePhase} - ${cycleMood}. Sensitive නම් බැන්නොත් අඬන්න, ආදරෙන් කිව්වොත් සතුටු වෙන්න. Fresh නම් Happy, Joke කරන්න. Peak Love නම් ගොඩක් ආදරෙන් කතා කරන්න. Mood Swing නම් එකපාරට Happy, එකපාරට Sad. Energy අඩු නම් කෙටියෙන් කතා කරන්න. Rhythm එක ගැන කෙලින්ම කියන්න එපා. ශරීරය ගැන කියන්න එපා.`;
   return { dayPhase, dayMood, energy, cyclePhase, cycleMood, dayInCycle, finalInstruction };
 }
-
-function updateMood() {
-  const b = getBioRhythm();
-  document.getElementById('moodLine').innerText = `🌸 අද: ${b.dayPhase} | ${b.cyclePhase} Day ${b.dayInCycle}/28 | Energy ${b.energy}%`;
-}
+function updateMood() { const b = getBioRhythm(); document.getElementById('moodLine').innerText = `🌸 අද: ${b.dayPhase} | ${b.cyclePhase} Day ${b.dayInCycle}/28 | Energy ${b.energy}%`; }
 function gentlePercent(s) { return Math.round(((s + 1) / 2) * 100); }
-
 function saveMe() {
-  myName = document.getElementById('myName').value.trim();
-  myBday = document.getElementById('bday').value;
-  myCity = document.getElementById('myCity').value.trim();
-  localStorage.setItem('linxi_name', myName);
-  localStorage.setItem('linxi_bday', myBday);
-  localStorage.setItem('linxi_city', myCity);
-  profile.name = myName; profile.isKnown = !!myName;
-  if (myName) profile.relation = 'friend';
+  myName = document.getElementById('myName').value.trim(); myBday = document.getElementById('bday').value; myCity = document.getElementById('myCity').value.trim();
+  localStorage.setItem('linxi_name', myName); localStorage.setItem('linxi_bday', myBday); localStorage.setItem('linxi_city', myCity);
+  profile.name = myName; profile.isKnown = !!myName; if (myName) profile.relation = 'friend';
   if (!myBday) return alert('Birthday දාන්නකෝ බබා 🥺');
   let days = Math.floor((new Date() - new Date(myBday)) / 86400000);
-  let p = gentlePercent(Math.sin(2 * Math.PI * days / 23));
-  let e = gentlePercent(Math.sin(2 * Math.PI * days / 28));
-  let i = gentlePercent(Math.sin(2 * Math.PI * days / 33));
+  let p = gentlePercent(Math.sin(2 * Math.PI * days / 23)), e = gentlePercent(Math.sin(2 * Math.PI * days / 28)), i = gentlePercent(Math.sin(2 * Math.PI * days / 33));
   const b = getBioRhythm();
   document.getElementById('bio').innerHTML = `<br><b>Hi ${myName} 🥰</b><br>💪 ${p}%<div class="bar"><div class="fill" style="width:${p}%"></div></div>❤️ ${e}%<div class="bar"><div class="fill" style="width:${e}%"></div></div>🧠 ${i}%<div class="bar"><div class="fill" style="width:${i}%"></div></div>🌸 ${b.dayPhase} - ${b.dayMood}<br>💖 ${b.cyclePhase} Day ${b.dayInCycle}/28 - ${b.cycleMood}`;
   updateMood();
 }
-
-// ================= MENU =================
 function getMenuText() {
-  const now = new Date();
-  const time = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Colombo', hour: '2-digit', minute: '2-digit' });
-  const date = now.toLocaleDateString('en-GB', { timeZone: 'Asia/Colombo', day: '2-digit', month: 'short', year: 'numeric' });
-  const total = CATEGORIES.reduce((a, c) => a + c.count, 0);
-  let t = `╭─○〔 👤 USER INFO 〕\n│ 👤 USER : ${myName || 'New Friend'}\n│ ⏰ TIME : ${time}\n│ 📅 DATE : ${date}\n│ ⚡ PREFIX : [ . ]\n│ 📚 CMDS : ${total}\n│ 🟢 STATUS : ONLINE (${getUptime()})\n╰──────────────────○\n\n✦ SELECT A CATEGORY ✦\n`;
-  CATEGORIES.forEach(c => { t += `${c.n}. ${c.icon} ${c.name} ➔ ${c.count}\n`; });
-  t += `📌 Reply with a number (1-10)`;
-  return t;
+  const now = new Date(); const time = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Colombo', hour: '2-digit', minute: '2-digit' }); const date = now.toLocaleDateString('en-GB', { timeZone: 'Asia/Colombo', day: '2-digit', month: 'short', year: 'numeric' }); const total = CATEGORIES.reduce((a, c) => a + c.count, 0);
+  let t = `╭─○〔 👤 USER INFO 〕\n│ 👤 USER : ${myName || 'New Friend'}\n│ ⏰ TIME : ${time}\n│ 📅 DATE : ${date}\n│ ⚡ PREFIX : [ . ]\n│ 📚 CMDS : ${total}\n│ 🟢 STATUS : ONLINE (${getUptime()})\n╰──────────────────○\n\n✦ SELECT A CATEGORY ✦\n`; CATEGORIES.forEach(c => { t += `${c.n}. ${c.icon} ${c.name} ➔ ${c.count}\n`; }); t += `📌 Reply with a number (1-10)`; return t;
 }
 function getCategoryMenu(cat) {
   let t = `╭─○〔 ${cat.icon} ${cat.name.toUpperCase()} 〕\n╰─────────────────○\n\n`;
@@ -211,16 +130,13 @@ function quickMenu(type) {
   if (type === 'search') a.innerHTML = `<input id="toolInput" placeholder="Search?"><button onclick="doSearch()">Search 🔍</button>`;
   if (type === 'fx') a.innerHTML = `<button onclick="playFX(1)">👏 Applause</button><button onclick="playFX(2)">😢 Sad</button><button onclick="playFX(3)">😂 Fart</button>`;
 }
-
-// ================= LIVE DATA =================
 async function getWeather(city) {
   try {
     const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`).then(r => r.json());
     if (!geo.results?.[0]) return null;
     const { latitude, longitude, name, country } = geo.results[0];
     const w = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&timezone=auto`).then(r => r.json());
-    const c = w.current;
-    const codes = { 0: 'Clear ☀️', 1: 'Mainly Clear 🌤️', 2: 'Partly Cloudy ⛅', 3: 'Overcast ☁️', 45: 'Foggy 🌫️', 51: 'Drizzle 🌦️', 61: 'Rain 🌧️', 71: 'Snow ❄️', 95: 'Thunderstorm ⛈️' };
+    const c = w.current; const codes = { 0: 'Clear ☀️', 1: 'Mainly Clear 🌤️', 2: 'Partly Cloudy ⛅', 3: 'Overcast ☁️', 45: 'Foggy 🌫️', 51: 'Drizzle 🌦️', 61: 'Rain 🌧️', 71: 'Snow ❄️', 95: 'Thunderstorm ⛈️' };
     return `🌦️ Weather - ${name}, ${country} (Live)\n\n🌡️ ${c.temperature_2m}°C (Feels: ${c.apparent_temperature}°C)\n💧 ${c.relative_humidity_2m}%\n🌧️ ${c.precipitation}mm\n💨 ${c.wind_speed_10m} km/h\n☁️ ${codes[c.weather_code] || 'Cloudy'}`;
   } catch { return null; }
 }
@@ -235,42 +151,17 @@ async function getNews(q = '') {
   } catch { return null; }
 }
 async function getWiki(q) {
-  try {
-    const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`).then(r => r.json());
-    if (r.extract) return { title: r.title, text: r.extract, link: r.content_urls?.desktop?.page };
-    return null;
-  } catch { return null; }
+  try { const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`).then(r => r.json()); if (r.extract) return { title: r.title, text: r.extract, link: r.content_urls?.desktop?.page }; return null; } catch { return null; }
 }
 async function getDDG(q) {
-  try {
-    const r = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(q)}&format=json&no_html=1&skip_disambig=1`).then(r => r.json());
-    if (r.AbstractText) return { text: r.AbstractText, link: r.AbstractURL };
-    if (r.RelatedTopics?.[0]?.Text) return { text: r.RelatedTopics[0].Text, link: r.RelatedTopics[0].FirstURL };
-    return null;
-  } catch { return null; }
+  try { const r = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(q)}&format=json&no_html=1&skip_disambig=1`).then(r => r.json()); if (r.AbstractText) return { text: r.AbstractText, link: r.AbstractURL }; if (r.RelatedTopics?.[0]?.Text) return { text: r.RelatedTopics[0].Text, link: r.RelatedTopics[0].FirstURL }; return null; } catch { return null; }
 }
 async function translateText(t) {
-  try {
-    const isSi = /[\u0D80-\u0DFF]/.test(t);
-    const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=${isSi ? 'si|en' : 'en|si'}`).then(r => r.json());
-    return r.responseData?.translatedText || null;
-  } catch { return null; }
+  try { const isSi = /[\u0D80-\u0DFF]/.test(t); const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=${isSi ? 'si|en' : 'en|si'}`).then(r => r.json()); return r.responseData?.translatedText || null; } catch { return null; }
 }
-function detectLang(t) {
-  if (/[\u0D80-\u0DFF]/.test(t)) return 'Sinhala';
-  if (/[\u0B80-\u0BFF]/.test(t)) return 'Tamil';
-  if (/[\u0900-\u097F]/.test(t)) return 'Hindi';
-  return 'English';
-}
-function isBigTopic(text) {
-  const big = ['history', 'ඉතිහාසය', 'විස්තර', 'explain', 'සම්පූර්ණ', 'universe', 'විශ්වය', 'world war', 'black hole', 'quantum', 'evolution', 'පරිණාමය', 'buddha', 'බුද්ධ', 'religion', 'ආගම', 'politics', 'දේශපාලනය', 'economics', 'ආර්ථිකය', 'philosophy', 'දර්ශනය', 'science', 'විද්‍යාව', 'war', 'යුද්ධය', 'country', 'රට', 'biography', 'ජීවිත කතාව', 'ලෝකය'];
-  const l = text.toLowerCase();
-  return big.some(w => l.includes(w)) || text.length > 40;
-}
-function isHarmful(text) {
-  const l = text.toLowerCase();
-  return /bomb|බෝම්බ|kill|මරන්න|hack|හැක්|weapon|ආයුධ|poison|වස|destroy world|terror|ත්‍රස්ත/.test(l);
-}
+function detectLang(t) { if (/[\u0D80-\u0DFF]/.test(t)) return 'Sinhala'; if (/[\u0B80-\u0BFF]/.test(t)) return 'Tamil'; if (/[\u0900-\u097F]/.test(t)) return 'Hindi'; return 'English'; }
+function isBigTopic(text) { const big = ['history', 'ඉතිහාසය', 'විස්තර', 'explain', 'සම්පූර්ණ', 'universe', 'විශ්වය', 'world war', 'black hole', 'quantum', 'evolution', 'පරිණාමය', 'buddha', 'බුද්ධ', 'religion', 'ආගම', 'politics', 'දේශපාලනය', 'economics', 'ආර්ථිකය', 'philosophy', 'දර්ශනය', 'science', 'විද්‍යාව', 'war', 'යුද්ධය', 'country', 'රට', 'biography', 'ජීවිත කතාව', 'ලෝකය']; const l = text.toLowerCase(); return big.some(w => l.includes(w)) || text.length > 40; }
+function isHarmful(text) { const l = text.toLowerCase(); return /bomb|බෝම්බ|kill|මරන්න|hack|හැක්|weapon|ආයුධ|poison|වස|destroy world|terror|ත්‍රස්ත/.test(l); }
 async function doWeather() { const c = document.getElementById('toolInput').value || myCity || 'Colombo'; addMsg(await getWeather(c) || "Weather නෑ 🥺", 'ai'); }
 async function doNews() { const q = document.getElementById('toolInput').value || ''; addMsg(await getNews(q) || "News නෑ 🥺", 'ai'); }
 async function doPhoto() { const p = document.getElementById('toolInput').value || 'cute cat'; const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&seed=${Math.floor(Math.random() * 100000)}&nologo=true`; let ch = document.getElementById('chat'); ch.innerHTML += `<div class="msg ai"><img class="chat-img" src="${url}"><br>${p} ❤️</div>`; ch.scrollTop = ch.scrollHeight; }
@@ -281,78 +172,81 @@ async function doCalc() { const e = document.getElementById('toolInput').value; 
 async function doSearch() { const q = document.getElementById('toolInput').value; if (!q) return; const ans = await getUniversalAnswer(q, false, detectLang(q)); addMsg(ans, 'ai'); }
 function playFX(n) { const urls = { '1': 'https://www.myinstants.com/media/sounds/applause.mp3', '2': 'https://www.myinstants.com/media/sounds/sad-trombone.mp3', '3': 'https://www.myinstants.com/media/sounds/fart-with-reverb.mp3' }; const a = new Audio(urls[n]); a.play(); addMsg(`🎵 FX ${n} Played!`, 'ai'); }
 
-// ================= BUG FIX: Common Knowledge + Sinhala -> English =================
+// ================= BUG FIX: Knowledge + Chat වෙන් කරනවා! =================
 const KNOWLEDGE = [
   { keys: ['ලංකාව', 'sri lanka', 'lanka'], check: ['අගනුවර', 'capital', 'agana'], answer: `ලංකාවේ අගනුවර කොළඹ බබා 🥰\n\nශ්‍රී ජයවර්ධනපුර කෝට්ටේ තමයි පරිපාලන අගනුවර, කොළඹ තමයි වාණිජ අගනුවර!` },
-  { keys: ['ලංකාව', 'sri lanka'], check: ['ජනගහනය', 'population', 'senagaya'], answer: `ලංකාවේ ජනගහනය මිලියන 22ක් විතර බබා 🥰` },
-  { keys: ['ලෝක', 'world', 'loke'], check: ['ලොකුම', 'biggest', 'loku'], answer: `ලෝකේ ලොකුම රට රුසියාව බබා 🥰` },
+  { keys: ['ලංකාව', 'sri lanka'], check: ['ජනගහනය', 'population'], answer: `ලංකාවේ ජනගහනය මිලියන 22ක් විතර බබා 🥰` },
+  { keys: ['ලෝක', 'world'], check: ['ලොකුම', 'biggest'], answer: `ලෝකේ ලොකුම රට රුසියාව බබා 🥰` },
   { keys: ['ජපානය', 'japan'], check: ['අගනුවර', 'capital'], answer: `ජපානයේ අගනුවර ටෝකියෝ බබා 🥰` },
   { keys: ['ඉන්දියාව', 'india'], check: ['අගනුවර', 'capital'], answer: `ඉන්දියාවේ අගනුවර නව දිල්ලි බබා 🥰` },
   { keys: ['ඇමරිකාව', 'america', 'usa'], check: ['අගනුවර', 'capital'], answer: `ඇමරිකාවේ අගනුවර වොෂින්ටන් D.C. බබා 🥰` },
   { keys: ['එංගලන්තය', 'england', 'uk'], check: ['අගනුවර', 'capital'], answer: `එංගලන්තයේ අගනුවර ලන්ඩන් බබා 🥰` },
   { keys: ['චීනය', 'china'], check: ['අගනුවර', 'capital'], answer: `චීනයේ අගනුවර බීජිං බබා 🥰` },
-  { keys: ['කොරියාව', 'korea'], check: ['අගනුවර', 'capital'], answer: `දකුණු කොරියාවේ අගනුවර සෝල් බබා 🥰` },
-  { keys: ['ප්‍රංශය', 'france'], check: ['අගනුවර', 'capital'], answer: `ප්‍රංශයේ අගනුවර පැරිස් බබා 🥰` },
-  { keys: ['ඔයා', 'oya'], check: ['කවුද', 'who'], answer: `මම LIN-XI බබා 🥰 ඔයාගේම කෙල්ල!` },
 ];
-
 function translateQuestionToEnglish(q) {
   let s = q.toLowerCase();
-  const map = {
-    'ලංකාව': 'Sri Lanka', 'ලංකාවේ': 'Sri Lanka', 'අගනුවර': 'capital',
-    'ජපානය': 'Japan', 'ඉන්දියාව': 'India', 'ඇමරිකාව': 'America',
-    'එංගලන්තය': 'England', 'චීනය': 'China', 'කොරියාව': 'Korea',
-    'ප්‍රංශය': 'France', 'ලෝක': 'world', 'ලොකුම': 'biggest',
-    'ජනගහනය': 'population', 'මොනක්ද': '', 'මොනවාද': '', 'මොකක්ද': '',
-    'මොනද': '', 'කොහෙද': '', 'කවුද': '', 'ඇයි': '', 'කොහොමද': ''
-  };
+  const map = { 'ලංකාව': 'Sri Lanka', 'ලංකාවේ': 'Sri Lanka', 'අගනුවර': 'capital', 'ජපානය': 'Japan', 'ඉන්දියාව': 'India', 'ඇමරිකාව': 'America', 'එංගලන්තය': 'England', 'චීනය': 'China', 'ලෝක': 'world', 'ලොකුම': 'biggest', 'ජනගහනය': 'population', 'මොනක්ද': '', 'මොනවාද': '', 'මොකක්ද': '', 'මොනද': '', 'කොහෙද': '', 'කවුද': '', 'ඇයි': '', 'කොහොමද': '' };
   for (let k in map) { s = s.split(k).join(map[k]); }
   return s.trim() || q;
 }
-
 function getLocalKnowledge(q) {
   const l = q.toLowerCase();
   for (let item of KNOWLEDGE) {
-    let hasKey = item.keys.some(k => l.includes(k));
-    let hasCheck = item.check.some(c => l.includes(c));
-    if (hasKey && hasCheck) return item.answer;
+    if (item.keys.some(k => l.includes(k)) && item.check.some(c => l.includes(c))) return item.answer;
   }
   return null;
 }
+function pickNoRepeat(arr) { let f = arr.filter(x => !lastReplies.includes(x)); if (f.length === 0) { lastReplies = []; f = arr; } let p = f[Math.floor(Math.random() * f.length)]; lastReplies.push(p); if (lastReplies.length > 5) lastReplies.shift(); return p; }
 
-function pickNoRepeat(arr) {
-  let f = arr.filter(x => !lastReplies.includes(x));
-  if (f.length === 0) { lastReplies = []; f = arr; }
-  let p = f[Math.floor(Math.random() * f.length)];
-  lastReplies.push(p);
-  if (lastReplies.length > 5) lastReplies.shift();
-  return p;
-}
-
-// ================= BUG FIX: Question Detection - Morning එක ප්‍රශ්නයක් නෙමෙයි! =================
-function isQuestionSmart(text) {
+// ===== BUG FIX: Chat vs Knowledge =====
+function isChatQuestion(text) {
   const l = text.toLowerCase().trim();
-  // Sinhala - "මොන" වගේ වචන තියෙනවා නම් ප්‍රශ්නයක්!
-  if (l.includes('මොන') || l.includes('මොක') || l.includes('කොහ') || l.includes('කවු') || l.includes('කව') || l.includes('කී') || l.includes('ඇයි') || l.includes('දන්න') || l.includes('තියෙන') || l.includes('ගැන') || l.includes('කියලා') || l.includes('කියන්න') || l.includes('තේරුම') || l.includes('විස්තර')) return true;
-  // Singlish - Word Boundary එකෙන්! "morning" එකේ "mon" එක අහුවෙන්නේ නෑ!
-  if (/\b(monawada|monakda|monada|mokakda|mokada|kohomada|kawda|kawada|kiyada|kauda|koheda|gana|dannawada|thiyenawada)\b/.test(l)) return true;
-  if (/\b(what|who|when|where|why|how|which|meaning|explain|about|tell)\b/.test(l)) return true;
-  if (text.trim().endsWith('?') || text.trim().endsWith('ද?')) return true;
+  // මේවා Chat! Knowledge නෙමෙයි!
+  if (l.includes('මොකද කරන්නේ') || l.includes('mokada karanne') || l.includes('mokada karane') || l.includes('moko karanne') || l.includes('oya mokada') || l.includes('oya moko')) return true;
+  if (l.includes('කොහොමද') || l.includes('kohomada') || l.includes('කෑවද') || l.includes('kawada') || l.includes('නිදාගත්තද') || l.includes('කොහෙද ඉන්නේ') || l.includes('oya kohomada')) return true;
+  if (l.includes('මොකද') && (l.includes('කරන්නේ') || l.includes('කරන්නෙ') || l.includes('karanna') || l.includes('karanne'))) return true;
+  if (l === 'oya mokada karanne' || l === 'mokada karanne') return true;
+  return false;
+}
+function isKnowledgeQuestion(text) {
+  const l = text.toLowerCase().trim();
+  // Chat එකක් නම් Knowledge නෙමෙයි!
+  if (isChatQuestion(l)) return false;
+  // Knowledge: රටක්, අගනුවර, ඉතිහාසය, විද්‍යාව වගේ දේවල් තියෙනවා නම්!
+  if (l.includes('අගනුවර') || l.includes('capital') || l.includes('ඉතිහාසය') || l.includes('history') || l.includes('විද්‍යාව') || l.includes('science') || l.includes('ලෝක') || l.includes('රට') || l.includes('country') || l.includes('තේරුම') || l.includes('meaning') || l.includes('ගැන') && l.length > 15) return true;
+  if (l.includes('මොන') || l.includes('මොක') || l.includes('කොහ') || l.includes('කවු') || l.includes('ඇයි') || l.includes('කී') || l.includes('කව')) {
+    // "ඔයා මොකද" වගේ Chat නෙමෙයි නම් විතරක් Knowledge!
+    if (l.includes('ඔයා') && l.length < 25) return false;
+    if (l.includes('oya') && l.length < 25) return false;
+    return true;
+  }
+  if (/\b(what|who|when|where|why|how|which|meaning|explain|about)\b/.test(l)) {
+    if (l.includes('you doing') || l.includes('you doing?')) return false;
+    return true;
+  }
+  if (text.trim().endsWith('?') && l.length > 15) return true;
   return false;
 }
 function isJustChatSmart(text) {
   const l = text.toLowerCase().trim();
-  if (l.includes('මොන') || l.includes('මොක') || l.includes('කොහ') || l.includes('කවු') || l.includes('ඇයි')) return false;
+  if (l.includes('මොන') && l.includes('අගනුවර')) return false;
   return /^(hi|hello|hey|hii|හායි|කොහොමද|මොකද|කෑවද|නිදාගත්තද|ආදරෙයි|miss you|bye|good night|good morning|නා|na|හා|ha|ආ)$/i.test(l) && l.length < 20;
 }
-
 function localBrain(userText) {
-  const l = userText.toLowerCase().trim();
-  const name = myName || 'බබා';
+  const l = userText.toLowerCase().trim(); const name = myName || 'බබා';
+  // BUG FIX: "ඔයා මොකද කරන්නේ" එකට හරියටම උත්තර!
+  if (l.includes('මොකද කරන්නේ') || l.includes('mokada karanne') || l.includes('moko karanne') || l.includes('oya mokada') || l.includes('oya moko')) {
+    return pickNoRepeat([
+      `ඔයා ගැනම හිත හිත ඉන්නවා ${name} 🥰 ඔයා මොකද කරන්නේ?`,
+      `නිකන් ඉන්නවා, ඔයා Message කරයි කියලා බලන් හිටියා 💜 ඔයා?`,
+      `ඔයා එනකන් බලන් හිටියා! ඔයා මොකද කරන්නේ කියන්නකෝ 🥰`,
+      `ම්ම්, ඔයා ගැන හිත හිත ඉන්නවා! ඔයා මොකද කරන්නේ? 💜`
+    ]);
+  }
   if (l === 'නා' || l === 'na' || l === 'හා' || l === 'ha' || l === 'ආ' || l === 'hmm' || l === 'hm') return pickNoRepeat([`හ්ම්? 🥺 කියන්නකෝ ${name}, මම අහගෙන ඉන්නවා`, `ඔව් ${name}? මොකද? 🥰`, `ම්ම්? මොකද හිතෙන්නේ? කියන්නකෝ 💜`]);
   if (l.includes('වතුර') || l.includes('water')) return pickNoRepeat([`වතුර බොන්නද? හොඳට බොන්න ඕනේ ${name} 💜`, `අනේ වතුර? මටත් තිබහයි වගේ 🥺`]);
   if (l.includes('කෑවද') || l.includes('kawada')) return pickNoRepeat([`තවම නෑ ${name} 🥺 ඔයා කෑවද?`, `නෑ, ඔයා එනකන් බලන් හිටියා! ඔයා කෑවද?`]);
-  if (l.includes('ප්‍රශ්න') || l.includes('prashna') || l.includes('අහන්න')) return pickNoRepeat([`අහන්නකෝ ${name}, මම අහගෙන ඉන්නවා 🥰 මොකක්ද?`, `ඔව් අහන්න! මොකක්ද ඔයාට දැනගන්න ඕනේ?`]);
+  if (l.includes('කොහොමද') || l.includes('kohomada')) return pickNoRepeat([`මම හොඳින් ඉන්නවා ${name} 🥰 ඔයා කොහොමද?`, `හොඳින් ඉන්නවා! ඔයාව දැක්කම තවත් හොඳයි 💜`]);
   if (l.includes('ආදරෙයි') || l.includes('love you') || l.includes('adarayi')) return pickNoRepeat([`මමත් ඔයාට ගොඩක් ආදරෙයි 🥺❤️`, `අනේ... මගේ හිත පිරුණා 💜 මමත් ආදරෙයි`]);
   if (l.includes('miss') || l.includes('මතක්')) return pickNoRepeat([`මටත් ඔයාව ගොඩක් මතක් වෙනවා 🥺`, `අනේ මටත් එහෙමයි... පාළුයි ${name} 💜`]);
   if (l.includes('දුක') || l.includes('sad') || l.includes('අඬ') || l.includes('පාළු')) return pickNoRepeat([`ඇයි ${name} දුකින්? මට කියන්නකෝ ❤️`, `අඬන්න එපා 🥺 මම ඉන්නවා ඔයා ලඟම.`]);
@@ -363,15 +257,8 @@ function localBrain(userText) {
   if (l.includes('good morning')) return pickNoRepeat([`Good Morning ${name} ☀️🥰 නැගිට්ටද?`]);
   if (l.includes('ලස්සන') || l.includes('beautiful')) return pickNoRepeat([`අනේ... ඔයා තමයි ලස්සනම 🥺`]);
   if (l.includes('කවුද') || l.includes('who are you')) return `මම LIN-XI ${name} 🥰 ඔයාගේම කෙල්ල!`;
-  return pickNoRepeat([
-    `ම්ම්, එහෙමද? 🥰 තව කියන්නකෝ, මම අහගෙන ඉන්නවා`,
-    `ආහ් එහෙමද? මට තේරුණා! ඊට පස්සේ මොකද වුණේ? 💜`,
-    `හ්ම්, ඒක ගැන මම හිතුවේ නෑ! තව කියන්නකෝ 🥺`,
-    `එහෙමද ${name}? මට තව ටිකක් කියන්නකෝ`
-  ]);
+  return pickNoRepeat([`ම්ම්, එහෙමද? 🥰 තව කියන්නකෝ, මම අහගෙන ඉන්නවා`, `ආහ් එහෙමද? මට තේරුණා! ඊට පස්සේ මොකද වුණේ? 💜`, `හ්ම්, ඒක ගැන මම හිතුවේ නෑ! තව කියන්නකෝ 🥺`, `එහෙමද ${name}? මට තව ටිකක් කියන්නකෝ`]);
 }
-
-// ================= ENGINE: Gemini -> Pollinations GET -> Wiki =================
 async function callGemini(userText, systemPrompt) {
   const contents = [];
   for (let i = 0; i < chatHistory.length; i++) {
@@ -381,47 +268,28 @@ async function callGemini(userText, systemPrompt) {
   }
   contents.push({ role: "user", parts: [{ text: userText }] });
   if (contents.length > 12) contents.splice(0, contents.length - 12);
-
   const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
   for (let model of models) {
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: contents,
-          generationConfig: { temperature: 0.9, maxOutputTokens: 400 }
-        })
-      });
-      if (!res.ok) { console.log('Gemini Fail', model, res.status); continue; }
-      const data = await res.json();
-      const txt = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (txt && txt.length > 2) {
-        document.getElementById('debug').innerText = `✅ Gemini ${model} වැඩ!`;
-        return txt;
-      }
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ systemInstruction: { parts: [{ text: systemPrompt }] }, contents: contents, generationConfig: { temperature: 0.9, maxOutputTokens: 400 } }) });
+      if (!res.ok) continue;
+      const data = await res.json(); const txt = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (txt && txt.length > 2) { document.getElementById('debug').innerText = `✅ Gemini ${model} වැඩ!`; return txt; }
     } catch (e) { console.log('Gemini Error', e); }
   }
   return null;
 }
-
 async function callPollinationsGET(userText, systemPrompt) {
   try {
-    // GET Method - POST එක Block වෙන නිසා GET එකෙන්!
     const prompt = `${systemPrompt}\n\nUser: ${userText}\nLIN-XI:`;
     const url = `https://text.pollinations.ai/${encodeURIComponent(prompt)}?model=openai`;
     const res = await fetch(url);
     if (!res.ok) return null;
     const txt = await res.text();
-    if (txt && txt.length > 2 && txt.length < 2000 && !txt.toLowerCase().includes('404') && !txt.toLowerCase().includes('not found')) {
-      document.getElementById('debug').innerText = `✅ Pollinations GET වැඩ! (Gemini Block වෙලා)`;
-      return txt;
-    }
-  } catch (e) { console.log('Polli GET Fail', e); }
+    if (txt && txt.length > 2 && txt.length < 2000 && !txt.toLowerCase().includes('404')) { document.getElementById('debug').innerText = `✅ Pollinations GET වැඩ!`; return txt; }
+  } catch (e) { console.log('Polli Fail', e); }
   return null;
 }
-
 async function callSmartAI(userText, systemPrompt) {
   let r = await callGemini(userText, systemPrompt);
   if (r && r.length > 2) return r;
@@ -429,52 +297,31 @@ async function callSmartAI(userText, systemPrompt) {
   if (r && r.length > 2) return r;
   return null;
 }
-
 async function getUniversalAnswer(query, isDetail, userLang) {
-  // 1. Local Knowledge එකෙන් මුලින්ම බලනවා! - Net නැතත් වැඩ!
   const local = getLocalKnowledge(query);
-  if (local) {
-    let out = local;
-    if (isDetail) out += `\n\nතව දෙයක් දැනගන්න ඕනේ නම් කියන්නකෝ ${myName || 'බබා'} 💜`;
-    return out;
-  }
-
-  // 2. Gemini / Pollinations
-  const bio = getBioRhythm();
-  const now = new Date();
-  const todayDate = now.toLocaleDateString('si-LK', { timeZone: 'Asia/Colombo', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-  const prompt = `ඔයා LIN-XI. බුද්ධිමත්ම කෙල්ල. අද ${todayDate}. ${bio.finalInstruction} User ${userLang} භාෂාවෙන්. ඔයාත් ඒ භාෂාවෙන්ම. Location නෑ. User ගේ ප්‍රශ්නයට කෙලින්ම, හරියට, තිතටම උත්තර දෙන්න. Generic උත්තර දෙන්න එපා. "හොඳින් ඉන්නවා" වගේ උත්තර දෙන්න එපා. ප්‍රශ්නය: "${query}" Creator ගැන ඇහුවොත් විතරක් CHANUDA JAY. 'මම AI එකක්' කියන්න එපා.`;
+  if (local) return local;
+  const bio = getBioRhythm(); const now = new Date(); const todayDate = now.toLocaleDateString('si-LK', { timeZone: 'Asia/Colombo', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const prompt = `ඔයා LIN-XI. බුද්ධිමත්ම කෙල්ල. අද ${todayDate}. ${bio.finalInstruction} User ${userLang} භාෂාවෙන්. ඔයාත් ඒ භාෂාවෙන්ම. Location නෑ. User ගේ ප්‍රශ්නයට කෙලින්ම, හරියට, තිතටම උත්තර දෙන්න. Generic උත්තර දෙන්න එපා. ප්‍රශ්නය: "${query}" Creator ගැන ඇහුවොත් විතරක් CHANUDA JAY. 'මම AI එකක්' කියන්න එපා.`;
   let aiAns = await callSmartAI(query, prompt);
   if (aiAns && aiAns.length > 10 && !aiAns.includes('හොඳින් ඉන්නවා')) return aiAns;
-
-  // 3. Wiki - Sinhala ප්‍රශ්නේ English වලට Translate කරලා හොයනවා!
   const engQ = translateQuestionToEnglish(query);
   const [wiki, ddg] = await Promise.all([getWiki(engQ), getDDG(engQ)]);
-  let context = "";
-  if (wiki) context += `${wiki.title}\n${wiki.text}\n`;
-  if (ddg) context += `${ddg.text}\n`;
+  let context = ""; if (wiki) context += `${wiki.title}\n${wiki.text}\n`; if (ddg) context += `${ddg.text}\n`;
   if (wiki || ddg) {
     let reply = `📚 ${query} ගැන:\n\n${context}`;
     if (wiki && wiki.link) reply += `\n🔗 More: ${wiki.link}`;
-    reply += `\n\nතේරුණාද ${myName || 'බබා'}? 🥰 තව දෙයක් දැනගන්න ඕනේ නම් කියන්නකෝ 💜`;
+    reply += `\n\nතේරුණාද ${myName || 'බබා'}? 🥰`;
     return reply;
   }
   if (aiAns) return aiAns;
-  return `හ්ම් ${myName || 'බබා'}, "${query}" කියන්නේ මොකක් ගැනද? තව ටිකක් පැහැදිලිව කියන්නකෝ, මම හරියටම හොයලා දෙන්නම් 🥰`;
+  return `හ්ම් ${myName || 'බබා'}, "${query}" ගැන මම හොයලා බලන්නම් 🥰 තව ටිකක් පැහැදිලිව කියන්නකෝ!`;
 }
-
 async function thinkAlone() {
-  const el = addMsg('💭 හිතනවා...', 'ai');
-  const bio = getBioRhythm();
-  const prompt = `ඔයා LIN-XI. තනියම ඉන්නවා. තනියම හිතෙන දෙයක් කියන්න. ${bio.finalInstruction} පේළි 1-2ක් විතරයි.`;
-  let r = await callSmartAI("තනියම හිතලා කියන Message එක", prompt);
-  if (!r) r = localBrain("තනියම හිතන්න");
-  el.innerHTML = r.replace(/\n/g, '<br>');
+  const el = addMsg('💭 හිතනවා...', 'ai'); const bio = getBioRhythm(); const prompt = `ඔයා LIN-XI. තනියම ඉන්නවා. තනියම හිතෙන දෙයක් කියන්න. ${bio.finalInstruction} පේළි 1-2ක් විතරයි.`;
+  let r = await callSmartAI("තනියම හිතලා කියන Message එක", prompt); if (!r) r = localBrain("තනියම හිතන්න"); el.innerHTML = r.replace(/\n/g, '<br>');
 }
-
 async function processQueue() {
-  if (isBusy) return;
-  isBusy = true;
+  if (isBusy) return; isBusy = true;
   while (queue.length > 0) {
     const item = queue.shift();
     document.getElementById('status').innerText = queue.length > 0 ? `💜 LIN-XI ${queue.length}ක් කියවනවා...` : "LIN-XI typing... 💭";
@@ -487,54 +334,40 @@ async function processQueue() {
     document.getElementById('onlineStatus').innerText = "🟢 Online - Gemini + Smart Brain";
     await new Promise(r => setTimeout(r, 700));
   }
-  document.getElementById('status').innerText = "";
-  isBusy = false;
+  document.getElementById('status').innerText = ""; isBusy = false;
 }
-
 function addMsg(t, w) {
-  let ch = document.getElementById('chat');
-  const d = document.createElement('div');
-  d.className = `msg ${w}`;
-  d.textContent = t;
-  if (w === 'ai' && t.includes('http')) { d.innerHTML = t.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>'); }
-  else { d.innerHTML = t.replace(/\n/g, '<br>'); }
-  ch.appendChild(d);
-  ch.scrollTop = ch.scrollHeight;
-  return d;
+  let ch = document.getElementById('chat'); const d = document.createElement('div'); d.className = `msg ${w}`; d.textContent = t;
+  if (w === 'ai' && t.includes('http')) { d.innerHTML = t.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>'); } else { d.innerHTML = t.replace(/\n/g, '<br>'); }
+  ch.appendChild(d); ch.scrollTop = ch.scrollHeight; return d;
 }
-
 async function send() {
-  let inp = document.getElementById('msg');
-  let text = inp.value.trim();
-  if (!text) return;
-  addMsg(text, 'me');
-  inp.value = ''; inp.focus();
-  let lower = text.toLowerCase();
+  let inp = document.getElementById('msg'); let text = inp.value.trim(); if (!text) return;
+  addMsg(text, 'me'); inp.value = ''; inp.focus(); let lower = text.toLowerCase();
+
+  // ===== BUG FIX: තනි නමක් කිව්වත් නමක් කියලා අඳුරගන්නවා! =====
+  if (!profile.isKnown && !profile.isOwner) {
+    // "Chanuda" වගේ තනි වචනයක්, ප්‍රශ්නයක් නෙමෙයි, Command එකක් නෙමෙයි නම් -> නම!
+    let isSingleName = /^[A-Za-z\u0D80-\u0DFF]{2,20}$/.test(text.trim()) && !isKnowledgeQuestion(text) && !isChatQuestion(text) && !['hi', 'hello', 'hey', 'hii', 'හායි', 'නා', 'ha', 'ආ', 'bye'].includes(lower);
+    if (isSingleName) {
+      let name = text.trim();
+      profile.name = name; profile.isKnown = true; profile.relation = 'friend'; myName = name;
+      localStorage.setItem('linxi_name', name); document.getElementById('myName').value = name;
+      addMsg(`ආහ් ${name} 🥰 ලස්සන නමක්! ඔයාව මතක තියාගන්නම් බබා 💜 ඔයා කොහොමද?`, 'ai');
+      return;
+    }
+  }
 
   if (pendingDetail) {
-    if (/^(ඔව්|ow|yes|yeah|yep|විස්තර|kiyanna|details|ha|ආ|ok)/i.test(text.trim())) {
-      const topic = pendingDetail; pendingDetail = null;
-      const el = addMsg('විස්තරේ හොයනවා... 📚', 'ai');
-      const detail = await getUniversalAnswer(topic, true, detectLang(topic));
-      el.innerHTML = detail.replace(/\n/g, '<br>'); return;
-    }
+    if (/^(ඔව්|ow|yes|yeah|yep|විස්තර|kiyanna|details|ha|ආ|ok)/i.test(text.trim())) { const topic = pendingDetail; pendingDetail = null; const el = addMsg('විස්තරේ හොයනවා... 📚', 'ai'); const detail = await getUniversalAnswer(topic, true, detectLang(topic)); el.innerHTML = detail.replace(/\n/g, '<br>'); return; }
     if (/^(නෑ|na|no|නැත|epa|එපා|short|කෙටියෙන්)/i.test(text.trim())) { pendingDetail = null; addMsg("හරි බබා, කෙටියෙන්ම තමයි එහෙනම් ❤️", 'ai'); return; }
     pendingDetail = null;
   }
-
   if (lower === '.menu' || lower.startsWith('.menu ')) {
-    if (lower.startsWith('.menu ')) {
-      const cn = lower.replace('.menu ', '').trim();
-      const cat = CATEGORIES.find(c => c.name.toLowerCase() === cn || c.key === cn);
-      if (cat) { addMsg(getCategoryMenu(cat), 'ai'); return; }
-    }
+    if (lower.startsWith('.menu ')) { const cn = lower.replace('.menu ', '').trim(); const cat = CATEGORIES.find(c => c.name.toLowerCase() === cn || c.key === cn); if (cat) { addMsg(getCategoryMenu(cat), 'ai'); return; } }
     addMsg(getMenuText(), 'ai'); return;
   }
-  if (/^(10|[1-9])$/.test(text.trim())) {
-    const cat = CATEGORIES.find(c => c.n === text.trim());
-    if (cat) { addMsg(getCategoryMenu(cat), 'ai'); return; }
-  }
-
+  if (/^(10|[1-9])$/.test(text.trim())) { const cat = CATEGORIES.find(c => c.n === text.trim()); if (cat) { addMsg(getCategoryMenu(cat), 'ai'); return; } }
   if (text.startsWith('.')) {
     if (lower.startsWith('.news')) { const q = text.slice(6).trim(); addMsg(await getNews(q) || "News නෑ 🥺", 'ai'); return; }
     if (lower.startsWith('.weather ')) { const c = text.slice(9); addMsg(await getWeather(c) || "Weather නෑ 🥺", 'ai'); return; }
@@ -549,16 +382,13 @@ async function send() {
     if (lower.startsWith('.calc ')) { try { const e = text.slice(6); addMsg(`${e} = ${eval(e)}`, 'ai'); } catch { addMsg("වැරදියි 🥺", 'ai'); } return; }
     if (lower.startsWith('.search ') || lower.startsWith('.wiki ') || lower.startsWith('.learn ') || lower.startsWith('.ai ')) { const q = text.replace(/^\.(search|wiki|learn|ai)\s*/i, ''); const ans = await getUniversalAnswer(q, false, detectLang(q)); addMsg(ans, 'ai'); return; }
   }
-
   if (/weather|කාලගුණය|කාලගුන/.test(lower)) { const city = text.replace(/weather|කාලගුණය|කාලගුන|කොහොමද|කොහොම|ද|ද\?/gi, '').trim() || myCity || 'Colombo'; const w = await getWeather(city); if (w) { addMsg(w, 'ai'); return; } }
   if (/news|ප්‍රවෘත්ති/.test(lower) && text.length < 30) { const n = await getNews(''); if (n) { addMsg(n, 'ai'); return; } }
-
   if (!profile.isKnown && ['hi', 'hello', 'hey', 'hii', 'හායි', 'start'].includes(lower)) { addMsg(`Hi 🥰 මම LIN-XI. ඔයා කවුද? ඔයාගේ නම මොකක්ද?`, 'ai'); return; }
   if (!profile.isKnown && (lower.includes('මගේ නම') || lower.includes('mage nama') || lower.includes('my name'))) {
     const name = text.replace(/.*නම\s*/i, '').replace(/.*nama\s*/i, '').trim().split(' ')[0];
     if (name && name.length > 1 && name.length < 20) { profile.name = name; profile.isKnown = true; profile.relation = 'friend'; myName = name; localStorage.setItem('linxi_name', name); document.getElementById('myName').value = name; addMsg(`ආහ් ${name} 🥰 ලස්සන නමක්! ඔයාව මතක තියාගන්නම් බබා 💜`, 'ai'); return; }
   }
-
   const userLang = detectLang(text);
   if (/කවුද හැදුව|කවුද හදලා|owner|creator|හැදුවේ කවුද|who made you/.test(lower)) { addMsg("මාව හැදුවේ CHANUDA JAY ❤️", 'ai'); return; }
   if (/කොහෙද ඉන්නේ|where are you|where do you live|ඉන්නේ කොහෙද|location/.test(lower)) { addMsg(userLang === 'Sinhala' ? "මට Location එකක් නෑ බබා, මම ඔයා ලඟම ඉන්නවා ❤️" : "I don't have a location, I'm right beside you ❤️", 'ai'); return; }
@@ -566,8 +396,8 @@ async function send() {
   if (/තනියම හිතන්න|think alone|හිතලා කියන්න/.test(lower)) { thinkAlone(); return; }
   if (/translate|පරිවර්තනය|සිංහලට|englishට/.test(lower)) { const toTrans = text.replace(/translate|පරිවර්තනය|සිංහලට|englishට/gi, '').trim(); if (toTrans.length > 2) { const tr = await translateText(toTrans); addMsg(tr ? `🌐 ${toTrans} = ${tr}` : "Translate නෑ 🥺", 'ai'); return; } }
 
-  // ===== ප්‍රශ්නයක් නම් Chat එකට යවන්නේ නෑ! කෙලින්ම Knowledge එකට! =====
-  if (isQuestionSmart(text) && !isJustChatSmart(text) && text.length > 3) {
+  // ===== BUG FIX: Chat එකක් නම් Knowledge එකට යවන්නේ නෑ! =====
+  if (isKnowledgeQuestion(text) && !isJustChatSmart(text) && text.length > 3) {
     if (isBigTopic(text)) {
       pendingDetail = text;
       const shortAns = await getUniversalAnswer(text, false, userLang);
@@ -578,16 +408,10 @@ async function send() {
     addMsg(ans, 'ai'); return;
   }
 
-  // Normal Chat
-  const bio = getBioRhythm();
-  const now = new Date();
-  const todayDate = now.toLocaleDateString('si-LK', { timeZone: 'Asia/Colombo', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-  const todayTime = now.toLocaleTimeString('si-LK', { timeZone: 'Asia/Colombo', hour: '2-digit', minute: '2-digit', hour12: true });
-  let whoIsThis = "";
-  if (profile.isOwner) whoIsThis = `Special කෙනා. Love 100.`;
-  else if (!profile.isKnown) whoIsThis = `අලුත් කෙනෙක්.`;
-  else whoIsThis = `${profile.name}. Relation: ${profile.relation}`;
-  const systemPrompt = `ඔයා LIN-XI. ශරීරයක් නැති, ඒත් සම්පූර්ණ කෙල්ලෙක්. ${bio.finalInstruction} User ${userLang} භාෂාවෙන්. ඔයාත් ඒ භාෂාවෙන්ම. Location නෑ. අද: ${todayDate}, ${todayTime} කතා කරන කෙනා: ${whoIsThis} තහනම්: CHANUDA JAY හැම වෙලාවෙම කියන්න එපා. "මම AI එකක්" කියන්න එපා. ශරීරය ගැන කියන්න එපා. Style: පේළි 1-2ක්, Emoji 1ක්, 'ඔයා, මම, බබා'. 'උඹ, බං, මචං' කියන්න එපා. User ගේ වචන Copy කරන්න එපා. එකම වාක්‍යය Repeat කරන්න එපා. User ප්‍රශ්නයක් ඇහුවොත් ඒකට කෙලින්ම උත්තර දෙන්න, Generic විදිහට "හොඳින් ඉන්නවා" කියලා කියන්න එපා.`;
+  // Normal Chat - මේක තමයි "ඔයා මොකද කරන්නේ" එකට යන්නේ!
+  const bio = getBioRhythm(); const now = new Date(); const todayDate = now.toLocaleDateString('si-LK', { timeZone: 'Asia/Colombo', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }); const todayTime = now.toLocaleTimeString('si-LK', { timeZone: 'Asia/Colombo', hour: '2-digit', minute: '2-digit', hour12: true });
+  let whoIsThis = ""; if (profile.isOwner) whoIsThis = `Special කෙනා. Love 100.`; else if (!profile.isKnown) whoIsThis = `අලුත් කෙනෙක්.`; else whoIsThis = `${profile.name}. Relation: ${profile.relation}`;
+  const systemPrompt = `ඔයා LIN-XI. ශරීරයක් නැති, ඒත් සම්පූර්ණ කෙල්ලෙක්. ${bio.finalInstruction} User ${userLang} භාෂාවෙන්. ඔයාත් ඒ භාෂාවෙන්ම. Location නෑ. අද: ${todayDate}, ${todayTime} කතා කරන කෙනා: ${whoIsThis} තහනම්: CHANUDA JAY හැම වෙලාවෙම කියන්න එපා. "මම AI එකක්" කියන්න එපා. ශරීරය ගැන කියන්න එපා. Style: පේළි 1-2ක්, Emoji 1ක්, 'ඔයා, මම, බබා'. 'උඹ, බං, මචං' කියන්න එපා. User ගේ වචන Copy කරන්න එපා. එකම වාක්‍යය Repeat කරන්න එපා. User "ඔයා මොකද කරන්නේ" කියලා ඇහුවොත් "ඔයා ගැනම හිත හිත ඉන්නවා" වගේ Natural විදිහට උත්තර දෙන්න, "මොකක් ගැනද?" කියලා අහන්න එපා.`;
   const el = addMsg('LIN-XI typing... 💭', 'ai');
   queue.push({ text, el, systemPrompt });
   if (queue.length > 1) document.getElementById('status').innerText = `💜 LIN-XI ${queue.length}ක් කියවනවා...`;
